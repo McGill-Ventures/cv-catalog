@@ -3,7 +3,7 @@
 McGill Ventures members upload their CV.
 Admins export every CV as one PDF catalogue for VC firms and startups.
 
-Status: spec only, code not scaffolded yet.
+Status: MVP in progress.
 
 ## Product
 
@@ -67,6 +67,7 @@ White background, black text, Inter, one accent colour from mcgillvc.ca.
 - Deleting a profile removes the row and the CV file.
 - Copy says "shared with recruiters", never "sold".
 - An exported PDF already sent to a recruiter cannot be recalled.
+- Each export deletes exports older than its 10 minute download link.
 
 ### Out of scope for the MVP
 
@@ -77,7 +78,7 @@ White background, black text, Inter, one accent colour from mcgillvc.ca.
 
 ### Open questions
 
-- Member check: any McGill email can sign in today. Admins delete non-members by hand until a member list exists.
+- Member check: any McGill email can sign in. Admins delete non-members by hand until a member list exists.
 - External students and catalogue format: Iuliana to confirm with Gael.
 - Domain: proposed `cv.mcgillvc.ca`.
 - Delivery date: rough estimate 2 to 3 weeks, Thai and Michael to confirm.
@@ -86,17 +87,29 @@ The MVP is done when an admin exports one PDF holding every member who submitted
 
 ## Tech stack
 
-| Layer | Choice | Why |
-|---|---|---|
-| Framework | Next.js App Router, TypeScript | Same as mcgillvc.ca |
-| Styling | Tailwind CSS 4 | Same as mcgillvc.ca |
-| Database | Supabase Postgres | Already used by the website's funding tool |
-| Auth | Supabase Auth, email magic link | No passwords to manage |
-| File storage | Supabase Storage, private bucket | Same service as the database |
-| PDF merge | `pdf-lib` | Pure JavaScript, runs in a Vercel function |
-| Hosting | Vercel, McGill VC team account (Pro) | Same as mcgillvc.ca |
-| Runtime | Node 24, pnpm | Same as mcgillvc.ca |
-| Tests | `node:test` | No test framework to install |
+Versions checked on 2026-10-28.
+
+| Layer | Choice | Version | Why |
+|---|---|---|---|
+| Runtime | Node.js LTS | 24.x | Newest major Vercel runs |
+| Package manager | pnpm | 12.16.1 | Latest, supported by Vercel |
+| Framework | Next.js App Router | 16.4.3 | Latest |
+| UI library | React | 19.3.1 | Latest |
+| Language | TypeScript | 6.0.3 | Newest that `typescript-eslint` supports |
+| Lint | ESLint, `eslint-config-next` | 9.39.5, 16.4.3 | Newest that the React and import plugins support |
+| Styling | Tailwind CSS | 4.3.3 | Latest |
+| Database, auth, storage | `@supabase/supabase-js`, `@supabase/ssr` | 2.118.0, 0.12.7 | Latest |
+| Local backend | Supabase CLI on OrbStack | 2.122.0 | Latest, lighter than Docker Desktop on macOS |
+| Sign-in email | Resend, as Supabase's custom SMTP sender | | Free up to 3,000 emails a month, Supabase's own sender is for testing only |
+| PDF merge | `@cantoo/pdf-lib` | 2.11.1 | Maintained fork of `pdf-lib`, which stopped in 2022 |
+| Hosting | Vercel, McGill VC team account (Pro) | | Same as mcgillvc.ca |
+| Tests | `node:test` | Built in | Node 24 runs `.ts` tests directly |
+
+Newer majors held back:
+
+- Node 26 is out but Vercel only runs 24 and 22.
+- TypeScript 7 breaks `typescript-eslint`, which supports below 6.1.
+- ESLint 10 breaks `eslint-plugin-react` and `eslint-plugin-import`, which `eslint-config-next` pulls in.
 
 ### Data
 
@@ -105,45 +118,84 @@ Table `profiles`:
 | Column | Type |
 |---|---|
 | `id` | `uuid`, primary key, equals the auth user id |
-| `email` | `text` |
-| `name` | `text` |
+| `email` | `text`, from the session |
+| `name` | `text`, max 120 characters |
 | `bio` | `text`, max 280 characters |
-| `tracks` | `text[]`, at least one |
-| `cv_path` | `text` |
+| `tracks` | `text[]`, at least one, from the four tracks |
 | `consent_at` | `timestamptz`, not null |
 | `created_at` | `timestamptz` |
-| `updated_at` | `timestamptz` |
+| `updated_at` | `timestamptz`, set by a trigger |
 
-Row level security lets a student read and write only their own row.
-Admin routes use the service role key on the server.
+Students can only read their own row.
+Every write runs in server code that validates first, using the secret key.
 
-Storage bucket `cvs`, private:
+Storage, both buckets private:
 
-- `profiles/{user_id}.pdf` for CVs.
-- `exports/{timestamp}.pdf` for catalogues.
+| Bucket | Path | Who writes |
+|---|---|---|
+| `cvs` | `pending/{user_id}.pdf` | Student, from the browser |
+| `cvs` | `profiles/{user_id}.pdf` | Server, after checking the pending file |
+| `exports` | `{timestamp}.pdf` | Server, on export |
+
+A database hook rejects sign-ups from any email outside `mail.mcgill.ca` and `mcgill.ca`.
+
+Schema, policies, buckets, and the hook live in `supabase/migrations/`.
 
 ### Environment variables
 
 | Name | Where |
 |---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project settings |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase project settings |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase project settings, server only |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project settings, API |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase project settings, API keys |
+| `SUPABASE_SECRET_KEY` | Supabase project settings, API keys, server only |
 | `ADMIN_EMAILS` | Comma-separated admin emails |
 
-Supabase's built-in email sender is rate limited.
-Set a custom SMTP sender in Supabase Auth before launch.
-
 ## Development
+
+Needs Node 24, pnpm via corepack, the Supabase CLI, and OrbStack running.
 
 ```bash
 corepack enable
 pnpm install
+supabase start
+cp .env.example .env.local
+```
+
+Fill `.env.local` with the keys `supabase status` prints, and put your own McGill email in `ADMIN_EMAILS`.
+
+```bash
+pnpm seed
 pnpm dev
 ```
 
+`pnpm seed` adds sample students with CVs.
+Sign-in links land in Mailpit at http://127.0.0.1:54324.
+
 ```bash
 pnpm lint
+pnpm typecheck
 pnpm test
 pnpm build
 ```
+
+Pushes to `main` are blocked by a git hook that `pnpm install` turns on.
+Open a pull request instead.
+
+## Deploy
+
+1. Create the Supabase project, then run `supabase link` and `supabase db push`.
+2. In Supabase Authentication, set the site URL to the production domain.
+3. Turn on the before-user-created hook and point it at `public.hook_mcgill_only`.
+4. Paste `supabase/templates/magic_link.html` into both the Magic link and Confirm signup email templates.
+5. Set the SMTP sender to Resend:
+
+| Field | Value |
+|---|---|
+| Host | `smtp.resend.com` |
+| Port | `465` |
+| Username | `resend` |
+| Password | A Resend API key |
+| Sender | `no-reply@mcgillvc.ca`, after verifying the domain in Resend |
+
+6. In Authentication, Rate Limits, raise emails sent per hour to cover launch day, for example 200.
+7. Add the four environment variables in Vercel and deploy.

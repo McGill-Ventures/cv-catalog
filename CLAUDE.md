@@ -1,5 +1,7 @@
 # CV Catalogue
 
+@AGENTS.md
+
 Product spec, data model, and tech stack: @README.md
 README.md is the source of truth.
 Update it in the same PR when scope, fields, or stack change.
@@ -13,13 +15,14 @@ Update it in the same PR when scope, fields, or stack change.
 
 ## Engineering
 
-- Upload CVs from the browser straight to Supabase Storage with a signed upload URL. Vercel caps request bodies at 4.5 MB.
-- Generate the catalogue in a route handler, save it to `exports/`, and return a signed URL. Never stream the PDF through the response.
-- Validate every CV on the server: PDF magic bytes, max 5 MB, max 2 pages.
-- Every admin route checks the session email against `ADMIN_EMAILS` on the server.
-- Never import `SUPABASE_SERVICE_ROLE_KEY` into client code.
-- Deleting a profile deletes its CV file in the same request.
+- Students upload CVs from the browser straight to `cvs/pending/`. Vercel caps request bodies at 4.5 MB.
+- Only server code writes to `profiles` and `cvs/profiles/`, after `validateCv` and field checks, using `createAdminClient()`.
+- Save the catalogue to the `exports` bucket and return a signed URL. Never stream the PDF through the response.
+- Every admin page, action, and route calls `requireAdmin()` itself.
+- Never import `createAdminClient()` or `SUPABASE_SECRET_KEY` into client code.
+- Deleting a profile deletes its CV files in the same request.
+- Schema changes go in a new file in `supabase/migrations/`.
 - Stdlib and platform features before new dependencies.
-- Cover validation and catalogue ordering with `node:test`.
+- Tests use `node:test`. Files they import use relative `.ts` imports, not `@/`.
 - Bug fixes start by reproducing the bug in the browser.
-- Commit and PR titles: `type(scope): summary`.
+- Never push to `main`. Open a pull request. Titles: `type(scope): summary`.
