@@ -184,18 +184,7 @@ Open a pull request instead.
 ## Deploy
 
 1. Create the Supabase project, then run `supabase link` and `supabase db push`.
-2. In Supabase Authentication, set the site URL to the production domain.
-3. Turn on the before-user-created hook and point it at `public.hook_mcgill_only`.
-4. Paste `supabase/templates/magic_link.html` into both the Magic link and Confirm signup email templates.
-5. Set the SMTP sender to Resend:
-
-| Field | Value |
-|---|---|
-| Host | `smtp.resend.com` |
-| Port | `465` |
-| Username | `resend` |
-| Password | A Resend API key |
-| Sender | `no-reply@mcgillvc.ca`, after verifying the domain in Resend |
-
-6. In Authentication, Rate Limits, raise emails sent per hour to cover launch day, for example 200.
-7. Add the four environment variables in Vercel and deploy.
+2. Verify `mcgillvc.ca` in Resend and create an API key.
+3. With `RESEND_API_KEY` set in your shell, run `supabase config push`.
+   It applies `[remotes.production]` in `supabase/config.toml`: site URL, McGill-only hook, email templates, Resend as the SMTP sender, and 200 emails an hour.
+4. Add the four environment variables in Vercel and deploy.
