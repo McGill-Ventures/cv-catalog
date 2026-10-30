@@ -100,7 +100,7 @@ Versions checked on 2026-10-28.
 | Styling | Tailwind CSS | 4.3.3 | Latest |
 | Database, auth, storage | `@supabase/supabase-js`, `@supabase/ssr` | 2.118.0, 0.12.7 | Latest |
 | Local backend | Supabase CLI on OrbStack | 2.122.0 | Latest, lighter than Docker Desktop on macOS |
-| Sign-in email | Resend, as Supabase's custom SMTP sender | | Free up to 3,000 emails a month, Supabase's own sender is for testing only |
+| Sign-in email | Club Gmail, as Supabase's custom SMTP sender | | Free, no DNS access needed. Supabase's own sender only emails the project team |
 | PDF merge | `@cantoo/pdf-lib` | 2.11.1 | Maintained fork of `pdf-lib`, which stopped in 2022 |
 | Hosting | Vercel, McGill VC team account (Pro) | | Same as mcgillvc.ca |
 | Tests | `node:test` | Built in | Node 24 runs `.ts` tests directly |
@@ -184,7 +184,7 @@ Open a pull request instead.
 ## Deploy
 
 1. Create the Supabase project, then run `supabase link` and `supabase db push`.
-2. Verify `mcgillvc.ca` in Resend and create an API key.
-3. With `RESEND_API_KEY` set in your shell, run `supabase config push`.
-   It applies `[remotes.production]` in `supabase/config.toml`: site URL, McGill-only hook, email templates, Resend as the SMTP sender, and 200 emails an hour.
+2. Turn on two-step verification for `mcgillventuresclub@gmail.com` and create an app password.
+3. With `SMTP_PASSWORD` set to that app password in your shell, run `supabase config push`.
+   It applies `[remotes.production]` in `supabase/config.toml`: site URL, McGill-only hook, email templates, Gmail as the SMTP sender, and 200 emails an hour.
 4. Add the four environment variables in Vercel and deploy.

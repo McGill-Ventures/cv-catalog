@@ -431,11 +431,11 @@ max_frequency = "1m0s"
 
 [remotes.production.auth.email.smtp]
 enabled = true
-host = "smtp.resend.com"
+host = "smtp.gmail.com"
 port = 465
-user = "resend"
-pass = "env(RESEND_API_KEY)"
-admin_email = "no-reply@mcgillvc.ca"
+user = "mcgillventuresclub@gmail.com"
+pass = "env(SMTP_PASSWORD)"
+admin_email = "mcgillventuresclub@gmail.com"
 sender_name = "McGill Ventures"
 
 [remotes.production.auth.rate_limit]
