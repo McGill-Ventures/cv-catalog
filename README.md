@@ -16,13 +16,13 @@ Member CVs live nowhere in one place, so the team collects them by hand each tim
 
 | User | Who | Access |
 |---|---|---|
-| Student | Current McGill Ventures member | Signs in with a McGill email link |
+| Student | Current McGill Ventures member | Signs in with Google |
 | Admin | Internal team | Signs in the same way, email listed in `ADMIN_EMAILS` |
 | Recruiter | VC firm or startup | No login in the MVP, receives the exported PDF |
 
 ### Student flow
 
-1. Enter a McGill email and receive a sign-in link.
+1. Sign in with Google.
 2. Fill the form and submit.
 3. Come back anytime to update or delete the profile.
 
@@ -34,8 +34,8 @@ Member CVs live nowhere in one place, so the team collects them by hand each tim
 | CV | Required, PDF, max 5 MB, max 2 pages |
 | Consent | Required checkbox: "I agree that McGill Ventures shares my CV with recruiters." |
 
-Email comes from sign-in.
-Allowed email domains: `mail.mcgill.ca`, `mcgill.ca`.
+Email comes from the Google account.
+Anyone with a Google account can sign in. Admins delete non-members before each export.
 
 ### Admin flow
 
@@ -78,7 +78,7 @@ White background, black text, Inter, one accent colour from mcgillvc.ca.
 
 ### Open questions
 
-- Member check: any McGill email can sign in. Admins delete non-members by hand until a member list exists.
+- Member check: any Google account can sign in. Admins delete non-members by hand until a member list exists.
 - External students and catalogue format: Iuliana to confirm with Gael.
 - Domain: proposed `cv.mcgillvc.ca`.
 - Delivery date: rough estimate 2 to 3 weeks, Thai and Michael to confirm.
@@ -100,7 +100,7 @@ Versions checked on 2026-10-28.
 | Styling | Tailwind CSS | 4.3.3 | Latest |
 | Database, auth, storage | `@supabase/supabase-js`, `@supabase/ssr` | 2.118.0, 0.12.7 | Latest |
 | Local backend | Supabase CLI on OrbStack | 2.122.0 | Latest, lighter than Docker Desktop on macOS |
-| Sign-in email | Resend, as Supabase's custom SMTP sender | | Free up to 3,000 emails a month, Supabase's own sender is for testing only |
+| Sign-in | Google, through Supabase Auth | | No email sender or domain setup needed |
 | PDF merge | `@cantoo/pdf-lib` | 2.11.1 | Maintained fork of `pdf-lib`, which stopped in 2022 |
 | Hosting | Vercel, McGill VC team account (Pro) | | Same as mcgillvc.ca |
 | Tests | `node:test` | Built in | Node 24 runs `.ts` tests directly |
@@ -137,9 +137,7 @@ Storage, both buckets private:
 | `cvs` | `profiles/{user_id}.pdf` | Server, after checking the pending file |
 | `exports` | `{timestamp}.pdf` | Server, on export |
 
-A database hook rejects sign-ups from any email outside `mail.mcgill.ca` and `mcgill.ca`.
-
-Schema, policies, buckets, and the hook live in `supabase/migrations/`.
+Schema, policies, and buckets live in `supabase/migrations/`.
 
 ### Environment variables
 
@@ -148,7 +146,8 @@ Schema, policies, buckets, and the hook live in `supabase/migrations/`.
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project settings, API |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase project settings, API keys |
 | `SUPABASE_SECRET_KEY` | Supabase project settings, API keys, server only |
-| `ADMIN_EMAILS` | Comma-separated admin emails |
+| `ADMIN_EMAILS` | Comma-separated Google emails of admins |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google Cloud OAuth client, read by the Supabase CLI only, not Vercel |
 
 ## Development
 
@@ -161,7 +160,8 @@ supabase start
 cp .env.example .env.local
 ```
 
-Fill `.env.local` with the keys `supabase status` prints, and put your own McGill email in `ADMIN_EMAILS`.
+Fill `.env.local` with the keys `supabase status` prints, the Google OAuth client, and your own Google email in `ADMIN_EMAILS`.
+Run `supabase stop && supabase start` after changing the Google values.
 
 ```bash
 pnpm seed
@@ -169,7 +169,6 @@ pnpm dev
 ```
 
 `pnpm seed` adds sample students with CVs.
-Sign-in links land in Mailpit at http://127.0.0.1:54324.
 
 ```bash
 pnpm lint
@@ -183,19 +182,10 @@ Open a pull request instead.
 
 ## Deploy
 
-1. Create the Supabase project, then run `supabase link` and `supabase db push`.
-2. In Supabase Authentication, set the site URL to the production domain.
-3. Turn on the before-user-created hook and point it at `public.hook_mcgill_only`.
-4. Paste `supabase/templates/magic_link.html` into both the Magic link and Confirm signup email templates.
-5. Set the SMTP sender to Resend:
-
-| Field | Value |
-|---|---|
-| Host | `smtp.resend.com` |
-| Port | `465` |
-| Username | `resend` |
-| Password | A Resend API key |
-| Sender | `no-reply@mcgillvc.ca`, after verifying the domain in Resend |
-
-6. In Authentication, Rate Limits, raise emails sent per hour to cover launch day, for example 200.
-7. Add the four environment variables in Vercel and deploy.
+1. In Google Cloud, under the club account, create a Web OAuth client with these redirect URIs:
+   `https://kdllyrqjqjyhayglqiru.supabase.co/auth/v1/callback` and `http://127.0.0.1:54321/auth/v1/callback`.
+   Publish the consent screen so any Google account can sign in.
+2. Run `supabase link` and `supabase db push`.
+3. With the Google values in `.env.local`, run `supabase config push`.
+   It applies `[remotes.production]` in `supabase/config.toml`, including the site URL.
+4. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` and `ADMIN_EMAILS` in Vercel and deploy.

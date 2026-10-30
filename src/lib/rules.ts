@@ -8,13 +8,6 @@ export const CV_MAX_PAGES = 2;
 export const CV_BUCKET = "cvs";
 export const EXPORTS_BUCKET = "exports";
 
-const MCGILL_DOMAINS = new Set(["mail.mcgill.ca", "mcgill.ca"]);
-
-export function isMcgillEmail(email: string): boolean {
-  const at = email.lastIndexOf("@");
-  return at > 0 && MCGILL_DOMAINS.has(email.slice(at + 1).trim().toLowerCase());
-}
-
 export function isAdminEmail(email: string | undefined, adminEmails = process.env.ADMIN_EMAILS ?? ""): boolean {
   if (!email) return false;
   const admins = adminEmails.split(",").map((e) => e.trim().toLowerCase());
