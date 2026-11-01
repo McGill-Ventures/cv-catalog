@@ -424,5 +424,5 @@ enabled = true
 project_id = "kdllyrqjqjyhayglqiru"
 
 [remotes.production.auth]
-site_url = "https://cv.mcgillvc.ca"
-additional_redirect_urls = ["https://cv.mcgillvc.ca/auth/callback"]
+site_url = "https://cv-catalog-mc-gill-ventures.vercel.app"
+additional_redirect_urls = ["https://cv-catalog-mc-gill-ventures.vercel.app/auth/callback"]
