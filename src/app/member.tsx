@@ -7,7 +7,6 @@ import { ProfileForm } from "./profile-form";
 
 export type Profile = {
   name: string;
-  bio: string;
   tracks: string[];
   cvUrl: string | null;
   updated: string;
@@ -53,8 +52,6 @@ export function Member({ userId, profile }: { userId: string; profile: Profile |
           ))}
         </ul>
       </div>
-
-      <p className="text-lg leading-relaxed whitespace-pre-line text-purple-950/85">{profile.bio}</p>
 
       {profile.cvUrl && (
         <a

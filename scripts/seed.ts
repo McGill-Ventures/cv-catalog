@@ -13,22 +13,22 @@ if (!key) throw new Error("SUPABASE_SECRET_KEY is not set.");
 
 const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
-type Seed = { name: string; email: string; bio: string; tracks: Track[]; pages: 1 | 2 };
+type Seed = { name: string; email: string; summary: string; tracks: Track[]; pages: 1 | 2 };
 
 const [VC, AI, ENG, OPS] = TRACKS;
 const seeds: Seed[] = [
-  { name: "Emily Carter", email: "emily.carter", bio: "Finance student who loves early-stage deals.", tracks: [VC], pages: 1 },
-  { name: "Zoë Lefèvre", email: "zoe.lefevre", bio: "Third-year math and CS student building recommendation models. Previously a data intern at a Montreal logistics startup, where I cut report generation time by 70 percent. Looking for applied ML roles.", tracks: [AI, ENG], pages: 2 },
-  { name: "José Núñez", email: "jose.nunez", bio: "Full-stack engineer, TypeScript and Postgres.", tracks: [ENG], pages: 1 },
-  { name: "Sofía Ramírez", email: "sofia.ramirez", bio: "Product-minded operator. I ran a campus food-sharing pilot with 400 weekly users, then helped two seed-stage startups with go-to-market. I like turning messy processes into simple ones and shipping fast with small teams.", tracks: [OPS, VC], pages: 2 },
-  { name: "Amélie Tremblay", email: "amelie.tremblay", bio: "Equity research club analyst focused on cleantech and energy transition.", tracks: [VC], pages: 1 },
-  { name: "James O'Connor", email: "james.oconnor", bio: "Exchange student from Dublin. Robotics, embedded systems, and a soft spot for hardware startups.", tracks: [ENG, AI], pages: 2 },
-  { name: "Daniel Morgan", email: "daniel.morgan", bio: "Analytics lead for a student-run consulting group. SQL, dbt, and a lot of dashboards that people actually open.", tracks: [AI], pages: 1 },
-  { name: "Camille Bouchard", email: "camille.bouchard", bio: "Backend and infra. Open-source contributor.", tracks: [ENG, OPS], pages: 1 },
-  { name: "François-Xavier Gagnon", email: "francois.xavier.gagnon", bio: "Aspiring VC associate. Wrote a weekly newsletter on Quebec startups for two years, interviewed 30 founders, and co-organised a 200-person pitch night. Strong with market maps and diligence memos. Fluent in English and French.", tracks: [VC, OPS, AI], pages: 2 },
-  { name: "Olivia Bennett", email: "olivia.bennett", bio: "Designer turned product manager. Shipped a fintech onboarding flow that lifted activation by 18 percent.", tracks: [OPS], pages: 1 },
-  { name: "Mateo Hernández", email: "mateo.hernandez", bio: "Quant-curious engineer. Python, C++, and market microstructure.", tracks: [VC, ENG], pages: 2 },
-  { name: "Lucía Fernández", email: "lucia.fernandez", bio: "Computer vision and NLP researcher in a McGill lab. Two workshop papers, one internship at a health-tech startup.", tracks: [AI], pages: 1 },
+  { name: "Emily Carter", email: "emily.carter", summary: "Finance student who loves early-stage deals.", tracks: [VC], pages: 1 },
+  { name: "Zoë Lefèvre", email: "zoe.lefevre", summary: "Third-year math and CS student building recommendation models. Previously a data intern at a Montreal logistics startup, where I cut report generation time by 70 percent. Looking for applied ML roles.", tracks: [AI, ENG], pages: 2 },
+  { name: "José Núñez", email: "jose.nunez", summary: "Full-stack engineer, TypeScript and Postgres.", tracks: [ENG], pages: 1 },
+  { name: "Sofía Ramírez", email: "sofia.ramirez", summary: "Product-minded operator. I ran a campus food-sharing pilot with 400 weekly users, then helped two seed-stage startups with go-to-market. I like turning messy processes into simple ones and shipping fast with small teams.", tracks: [OPS, VC], pages: 2 },
+  { name: "Amélie Tremblay", email: "amelie.tremblay", summary: "Equity research club analyst focused on cleantech and energy transition.", tracks: [VC], pages: 1 },
+  { name: "James O'Connor", email: "james.oconnor", summary: "Exchange student from Dublin. Robotics, embedded systems, and a soft spot for hardware startups.", tracks: [ENG, AI], pages: 2 },
+  { name: "Daniel Morgan", email: "daniel.morgan", summary: "Analytics lead for a student-run consulting group. SQL, dbt, and a lot of dashboards that people actually open.", tracks: [AI], pages: 1 },
+  { name: "Camille Bouchard", email: "camille.bouchard", summary: "Backend and infra. Open-source contributor.", tracks: [ENG, OPS], pages: 1 },
+  { name: "François-Xavier Gagnon", email: "francois.xavier.gagnon", summary: "Aspiring VC associate. Wrote a weekly newsletter on Quebec startups for two years, interviewed 30 founders, and co-organised a 200-person pitch night. Strong with market maps and diligence memos. Fluent in English and French.", tracks: [VC, OPS, AI], pages: 2 },
+  { name: "Olivia Bennett", email: "olivia.bennett", summary: "Designer turned product manager. Shipped a fintech onboarding flow that lifted activation by 18 percent.", tracks: [OPS], pages: 1 },
+  { name: "Mateo Hernández", email: "mateo.hernandez", summary: "Quant-curious engineer. Python, C++, and market microstructure.", tracks: [VC, ENG], pages: 2 },
+  { name: "Lucía Fernández", email: "lucia.fernandez", summary: "Computer vision and NLP researcher in a McGill lab. Two workshop papers, one internship at a health-tech startup.", tracks: [AI], pages: 1 },
 ];
 
 // Helvetica only encodes WinAnsi, so reduce to plain ASCII.
@@ -63,7 +63,7 @@ async function makeCv(s: Seed): Promise<Uint8Array> {
       draw(`${s.email}@mail.mcgill.ca`, 11);
       y -= 10;
       draw("Summary", 14, bold);
-      for (const l of wrap(s.bio, 85)) draw(l, 11);
+      for (const l of wrap(s.summary, 85)) draw(l, 11);
       y -= 10;
       draw("Tracks", 14, bold);
       draw(s.tracks.join(", "), 11);
@@ -105,7 +105,7 @@ for (const s of seeds) {
 
   const { error: rowErr } = await supabase
     .from("profiles")
-    .upsert({ id, email, name: s.name, bio: s.bio, tracks: s.tracks, consent_at: new Date().toISOString() });
+    .upsert({ id, email, name: s.name, tracks: s.tracks, consent_at: new Date().toISOString() });
   if (rowErr) throw new Error(`profile ${email}: ${rowErr.message}`);
   count++;
 }
