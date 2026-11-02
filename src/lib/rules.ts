@@ -2,6 +2,14 @@ export const TRACKS = ["VC/Finance", "Analytics/AI", "Engineering", "Product/Ops
 export type Track = (typeof TRACKS)[number];
 
 export const NAME_MAX = 120;
+export const MAJOR_MAX = 80;
+export const GRAD_YEAR_MIN = 1950;
+export const GRAD_YEAR_MAX = 2100;
+
+export function gradYearOptions(now = new Date()): number[] {
+  const year = now.getFullYear();
+  return Array.from({ length: 8 }, (_, i) => year - 1 + i);
+}
 export const CV_MAX_BYTES = 5 * 1024 * 1024;
 export const CV_MAX_PAGES = 2;
 export const CV_BUCKET = "cvs";
@@ -19,4 +27,8 @@ export function cvPath(userId: string): string {
 
 export function pendingCvPath(userId: string): string {
   return `pending/${userId}.pdf`;
+}
+
+export function studies(p: { major: string | null; grad_year: number | null }): string {
+  return [p.major, p.grad_year && `Class of ${p.grad_year}`].filter(Boolean).join(", ");
 }

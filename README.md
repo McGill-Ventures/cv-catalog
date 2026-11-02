@@ -29,6 +29,8 @@ Member CVs live nowhere in one place, so the team collects them by hand each tim
 | Field | Rule |
 |---|---|
 | Name | Required |
+| Major | Required, max 80 characters |
+| Graduation year | Required, picked from a list |
 | Tracks | One or more of VC/Finance, Analytics/AI, Engineering, Product/Ops |
 | CV | Required, PDF, max 5 MB, max 2 pages |
 | Consent | Required checkbox: "I agree that McGill Ventures shares my CV with recruiters." |
@@ -39,7 +41,8 @@ Anyone with a Google account can sign in. Admins delete non-members before each 
 ### Admin flow
 
 1. Sign in.
-2. See every profile in one table: name, email, tracks, last updated.
+2. See every profile in one table: name, email, major, graduation year, tracks, last updated.
+   Filter by track, graduation year, or a name or major search.
 3. Open any CV or delete any profile.
 4. Export the catalogue as one PDF.
 
@@ -49,7 +52,7 @@ Anyone with a Google account can sign in. Admins delete non-members before each 
 2. Index grouped by track, each name with its page number.
    A student with several tracks appears under each.
 3. Body sorted by last name.
-   Each student gets one profile page (name, tracks, email), followed by their CV.
+   Each student gets one profile page (name, major and graduation year, tracks, email), followed by their CV.
    Each student appears once in the body.
 
 ### Design
@@ -119,6 +122,8 @@ Table `profiles`:
 | `id` | `uuid`, primary key, equals the auth user id |
 | `email` | `text`, from the session |
 | `name` | `text`, max 120 characters |
+| `major` | `text`, max 80 characters, empty on profiles saved before it existed |
+| `grad_year` | `smallint`, empty on profiles saved before it existed |
 | `tracks` | `text[]`, at least one, from the four tracks |
 | `consent_at` | `timestamptz`, not null |
 | `created_at` | `timestamptz` |

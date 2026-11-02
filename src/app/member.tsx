@@ -3,11 +3,14 @@
 import { useState, useTransition } from "react";
 import { FileIcon } from "@/components/icons";
 import { ui } from "@/components/ui";
+import { studies } from "@/lib/rules";
 import { deleteProfile } from "./actions";
 import { ProfileForm } from "./profile-form";
 
 export type Profile = {
   name: string;
+  major: string | null;
+  gradYear: number | null;
   tracks: string[];
   cvUrl: string | null;
   updated: string;
@@ -45,6 +48,11 @@ export function Member({ userId, profile }: { userId: string; profile: Profile |
             Edit
           </button>
         </div>
+        {studies({ major: profile.major, grad_year: profile.gradYear }) && (
+          <p className="-mt-1 text-[15px] text-slate-600">
+            {studies({ major: profile.major, grad_year: profile.gradYear })}
+          </p>
+        )}
         <ul className="flex flex-wrap gap-1.5">
           {profile.tracks.map((track) => (
             <li key={track} className={ui.tag}>

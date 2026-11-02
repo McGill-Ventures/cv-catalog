@@ -4,7 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { CheckIcon, FileIcon } from "@/components/icons";
 import { ui } from "@/components/ui";
 import type { FieldErrors } from "@/lib/profile";
-import { CV_BUCKET, CV_MAX_BYTES, NAME_MAX, TRACKS, pendingCvPath } from "@/lib/rules";
+import { CV_BUCKET, CV_MAX_BYTES, MAJOR_MAX, NAME_MAX, TRACKS, gradYearOptions, pendingCvPath } from "@/lib/rules";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "./member";
 import { saveProfile } from "./actions";
@@ -27,6 +27,8 @@ export function ProfileForm({
   onDone?: () => void;
 }) {
   const [name, setName] = useState(profile?.name ?? "");
+  const [major, setMajor] = useState(profile?.major ?? "");
+  const [gradYear, setGradYear] = useState(profile?.gradYear ? String(profile.gradYear) : "");
   const [tracks, setTracks] = useState<string[]>(profile?.tracks ?? []);
   const [consent, setConsent] = useState(false);
   const [fileName, setFileName] = useState<string>();
@@ -34,6 +36,8 @@ export function ProfileForm({
   const [pending, startTransition] = useTransition();
   const fileRef = useRef<HTMLInputElement>(null);
   const hasCv = profile !== null;
+  const years = gradYearOptions();
+  if (profile?.gradYear && !years.includes(profile.gradYear)) years.unshift(profile.gradYear);
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -47,7 +51,7 @@ export function ProfileForm({
           .upload(pendingCvPath(userId), file, { upsert: true, contentType: "application/pdf" });
         if (error) return setErrors({ cv: "Upload failed. Try again." });
       }
-      const result = await saveProfile({ name, tracks, consent, newCv: Boolean(file) });
+      const result = await saveProfile({ name, major, gradYear: Number(gradYear), tracks, consent, newCv: Boolean(file) });
       setErrors(result.errors ?? {});
       if (result.ok) onDone?.();
     });
@@ -71,6 +75,43 @@ export function ProfileForm({
           className={ui.input}
         />
         <FieldError message={errors.name} />
+      </div>
+
+      <div className="grid gap-7 sm:grid-cols-[1fr_11rem] sm:gap-4">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="major" className={ui.label}>
+            Major
+          </label>
+          <input
+            id="major"
+            value={major}
+            onChange={(e) => setMajor(e.target.value)}
+            required
+            maxLength={MAJOR_MAX}
+            className={ui.input}
+          />
+          <FieldError message={errors.major} />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="gradYear" className={ui.label}>
+            Graduation year
+          </label>
+          <select
+            id="gradYear"
+            value={gradYear}
+            onChange={(e) => setGradYear(e.target.value)}
+            required
+            className={`${ui.input} cursor-pointer`}
+          >
+            <option value="" disabled />
+            {years.map((y) => (
+              <option key={y} value={y}>
+                {y}
+              </option>
+            ))}
+          </select>
+          <FieldError message={errors.gradYear} />
+        </div>
       </div>
 
       <fieldset className="flex flex-col gap-1.5">
