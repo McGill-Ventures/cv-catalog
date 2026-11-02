@@ -175,7 +175,18 @@ export function ProfileForm({
             required
             className="mt-0.5 size-4 shrink-0 cursor-pointer accent-purple-900"
           />
-          I agree that McGill Ventures shares my CV with recruiters.
+          <span>
+            I agree that McGill Ventures shares my profile and CV with recruiters, some of whom pay the club for
+            access.{" "}
+            <a
+              href="https://www.mcgillvc.ca/cv-catalogue/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-slate-900 underline underline-offset-2 hover:text-purple-900"
+            >
+              Privacy policy
+            </a>
+          </span>
         </label>
         <FieldError message={errors.consent} />
       </div>

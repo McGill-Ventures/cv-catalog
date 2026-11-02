@@ -33,7 +33,7 @@ Member CVs live nowhere in one place, so the team collects them by hand each tim
 | Graduation year | Required, picked from a list |
 | Interests | One or more of VC/Finance, Analytics/AI, Engineering, Product/Ops |
 | CV | Required, PDF, max 5 MB, max 2 pages |
-| Consent | Required checkbox: "I agree that McGill Ventures shares my CV with recruiters." |
+| Consent | Required checkbox: "I agree that McGill Ventures shares my profile and CV with recruiters, some of whom pay the club for access." with a link to the privacy policy |
 
 Email comes from the Google account.
 Anyone with a Google account can sign in. Admins delete non-members before each export.
@@ -67,7 +67,8 @@ White background, black text, Inter, one accent colour from mcgillvc.ca.
 - CVs live in a private storage bucket with no public URLs.
 - Consent is stored with a timestamp. No consent, no submission.
 - Deleting a profile removes the row and the CV file.
-- Copy says "shared with recruiters", never "sold".
+- Copy says "shared with recruiters" and states that some firms pay the club for the catalogue.
+- Privacy policy: https://www.mcgillvc.ca/cv-catalogue/privacy.
 - An exported PDF already sent to a recruiter cannot be recalled.
 - Each export deletes exports older than its 10 minute download link.
 
