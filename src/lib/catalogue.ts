@@ -8,7 +8,7 @@ export type CatalogueProfile = {
   id: string;
   name: string;
   email: string;
-  major: string | null;
+  majors: string[] | null;
   grad_year: number | null;
   tracks: string[];
 };
