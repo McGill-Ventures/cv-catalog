@@ -44,7 +44,7 @@ Anyone with a Google account can sign in. Admins delete non-members before each 
 2. See every profile in one table: name, email, major, graduation year, interests, last updated.
    Filter by interest, major, graduation year, or a name search.
 3. Open any CV or delete any profile.
-4. Export the catalogue as one PDF.
+4. Export the profiles on screen as one PDF: everyone, or only those matching the filters.
 
 ### Catalogue PDF
 

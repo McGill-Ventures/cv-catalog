@@ -1,17 +1,20 @@
 import { requireAdmin } from "@/lib/auth";
 import { buildCatalogue, type CatalogueProfile } from "@/lib/catalogue";
+import { applyFilters, parseFilters } from "@/lib/filters";
 import { CV_BUCKET, EXPORTS_BUCKET, cvPath } from "@/lib/rules";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const LINK_SECONDS = 600;
 
 // The form posts here with target="_blank", so the new tab follows the redirect to the PDF.
-export async function POST() {
+// It carries the admin table's filters, so only the profiles on screen are exported.
+export async function POST(request: Request) {
   await requireAdmin();
+  const filters = parseFilters(Object.fromEntries(await request.formData()) as Record<string, string>);
   const admin = createAdminClient();
   const { data, error } = await admin.from("profiles").select("id, name, email, majors, grad_year, tracks");
   if (error) throw error;
-  const profiles = data as CatalogueProfile[];
+  const profiles = applyFilters(data as CatalogueProfile[], filters);
   if (!profiles.length) return new Response("No profiles to export.", { status: 400 });
 
   const cvs = new Map<string, Uint8Array>();
