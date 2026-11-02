@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { CheckIcon, FileIcon } from "@/components/icons";
+import { CheckIcon, ChevronDownIcon, FileIcon } from "@/components/icons";
 import { ui } from "@/components/ui";
 import type { FieldErrors } from "@/lib/profile";
 import { CV_BUCKET, CV_MAX_BYTES, MAJOR_MAX, NAME_MAX, TRACKS, gradYearOptions, pendingCvPath } from "@/lib/rules";
@@ -96,20 +96,23 @@ export function ProfileForm({
           <label htmlFor="gradYear" className={ui.label}>
             Graduation year
           </label>
-          <select
-            id="gradYear"
-            value={gradYear}
-            onChange={(e) => setGradYear(e.target.value)}
-            required
-            className={`${ui.input} cursor-pointer`}
-          >
-            <option value="" disabled />
-            {years.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              id="gradYear"
+              value={gradYear}
+              onChange={(e) => setGradYear(e.target.value)}
+              required
+              className={`${ui.input} cursor-pointer appearance-none pr-10`}
+            >
+              <option value="" disabled />
+              {years.map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </select>
+            <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-slate-500" />
+          </div>
           <FieldError message={errors.gradYear} />
         </div>
       </div>
