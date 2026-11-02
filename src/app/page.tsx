@@ -1,32 +1,41 @@
-import Link from "next/link";
-import { SignOut } from "@/components/sign-out";
+import { Header } from "@/components/header";
 import { requireUser } from "@/lib/auth";
+import { CV_BUCKET, cvPath } from "@/lib/rules";
 import { createClient } from "@/lib/supabase/server";
-import { ProfileForm } from "./profile-form";
+import { Member } from "./member";
 
 export default async function Home() {
   const user = await requireUser();
   const supabase = await createClient();
-  const { data: profile } = await supabase
+  const { data: row } = await supabase
     .from("profiles")
-    .select("name, bio, tracks")
+    .select("name, bio, tracks, updated_at")
     .eq("id", user.id)
     .maybeSingle();
 
+  let profile = null;
+  if (row) {
+    const { data } = await supabase.storage.from(CV_BUCKET).createSignedUrl(cvPath(user.id), 3600);
+    profile = {
+      name: row.name,
+      bio: row.bio,
+      tracks: row.tracks,
+      cvUrl: data?.signedUrl ?? null,
+      updated: new Date(row.updated_at).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        timeZone: "America/Montreal",
+      }),
+    };
+  }
+
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-6 p-6">
-      <div className="flex items-center justify-between gap-4">
-        <p>{user.email}</p>
-        <div className="flex gap-4">
-          {user.isAdmin && (
-            <Link href="/admin" className="underline">
-              Admin
-            </Link>
-          )}
-          <SignOut />
-        </div>
-      </div>
-      <ProfileForm userId={user.id} profile={profile} />
-    </main>
+    <>
+      <Header user={user} />
+      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+        <Member userId={user.id} profile={profile} />
+      </main>
+    </>
   );
 }
