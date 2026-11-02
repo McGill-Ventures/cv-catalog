@@ -11,7 +11,7 @@ async function signOut() {
 export function SignOut() {
   return (
     <form action={signOut}>
-      <button className="cursor-pointer hover:text-purple-600">Sign out</button>
+      <button className="cursor-pointer hover:text-slate-900">Sign out</button>
     </form>
   );
 }
