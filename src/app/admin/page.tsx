@@ -3,7 +3,8 @@ import { Header } from "@/components/header";
 import { ui } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { byLastName, orderedTracks } from "@/lib/catalogue";
-import { applyFilters, parseFilters } from "@/lib/filters";
+import { ChevronDownIcon } from "@/components/icons";
+import { type Filters, type Sort, applyFilters, parseFilters, parseSort, sortByYear } from "@/lib/filters";
 import { createAdminClient } from "@/lib/supabase/server";
 import { DeleteButton } from "./delete-button";
 import { AdminFilters } from "./filters";
@@ -23,18 +24,32 @@ const initials = (name: string) => {
   return (words[0][0] + (words.length > 1 ? words.at(-1)![0] : "")).toUpperCase();
 };
 
+function query(filters: Filters, sort: Sort): string {
+  const params = new URLSearchParams();
+  for (const t of filters.tracks) params.append("track", t);
+  for (const m of filters.majors) params.append("major", m);
+  for (const y of filters.years) params.append("year", String(y));
+  if (filters.q) params.set("q", filters.q);
+  if (sort) params.set("sort", sort);
+  return params.size ? `/admin?${params}` : "/admin";
+}
+
+const NEXT_SORT: Record<string, Sort> = { none: "year", year: "-year", "-year": undefined };
+
 const date = (iso: string, style: Intl.DateTimeFormatOptions) =>
   new Date(iso).toLocaleDateString("en-US", { ...style, timeZone: "America/Montreal" });
 
 export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const user = await requireAdmin();
-  const filters = parseFilters(await searchParams);
+  const params = await searchParams;
+  const filters = parseFilters(params);
+  const sort = parseSort(params);
   const { data, error } = await createAdminClient()
     .from("profiles")
     .select("id, name, email, majors, grad_year, tracks, updated_at");
   if (error) throw error;
   const all = data as Row[];
-  const profiles = applyFilters(all, filters).sort(byLastName);
+  const profiles = sortByYear(applyFilters(all, filters).sort(byLastName), sort);
   const years = [...new Set(all.map((p) => p.grad_year).filter((y) => y !== null))].sort();
   const majors = [...new Set(all.flatMap((p) => p.majors ?? []))].sort((a, b) => a.localeCompare(b, "en"));
   const filtered = profiles.length !== all.length;
@@ -51,16 +66,23 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
             </span>
           </div>
           <form method="post" action="/admin/export" target="_blank">
-            {Object.entries(filters).map(([key, value]) =>
-              value === undefined ? null : <input key={key} type="hidden" name={key} value={value} />,
-            )}
+            {filters.tracks.map((t) => (
+              <input key={t} type="hidden" name="track" value={t} />
+            ))}
+            {filters.majors.map((m) => (
+              <input key={m} type="hidden" name="major" value={m} />
+            ))}
+            {filters.years.map((y) => (
+              <input key={y} type="hidden" name="year" value={y} />
+            ))}
+            {filters.q && <input type="hidden" name="q" value={filters.q} />}
             <button disabled={profiles.length === 0} className={ui.primary}>
               {filtered ? `Export ${profiles.length} ${profiles.length === 1 ? "profile" : "profiles"}` : "Export catalogue"}
             </button>
           </form>
         </div>
 
-        <AdminFilters filters={filters} majors={majors} years={years} />
+        <AdminFilters filters={filters} sort={sort} majors={majors} years={years} />
 
         {profiles.length === 0 ? (
           <div className="rounded-xl border border-slate-200 px-4 py-16 text-center text-slate-500">
@@ -78,7 +100,21 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
                 <tr>
                   <th className="w-[27%] px-4 py-3 font-medium">Name</th>
                   <th className="w-[19%] px-4 py-3 font-medium">Major</th>
-                  <th className="w-[7%] px-4 py-3 font-medium">Year</th>
+                  <th
+                    className="w-[7%] px-4 py-3 font-medium"
+                    aria-sort={sort === "year" ? "ascending" : sort === "-year" ? "descending" : undefined}
+                  >
+                    <Link
+                      href={query(filters, NEXT_SORT[sort ?? "none"])}
+                      scroll={false}
+                      className={`inline-flex items-center gap-1 hover:text-slate-900 ${sort ? "text-slate-900" : ""}`}
+                    >
+                      Year
+                      <ChevronDownIcon
+                        className={`size-3.5 ${sort === "year" ? "rotate-180" : ""} ${sort ? "" : "opacity-40"}`}
+                      />
+                    </Link>
+                  </th>
                   <th className="w-[23%] px-4 py-3 font-medium">Interests</th>
                   <th className="w-[9%] px-4 py-3 font-medium">Updated</th>
                   <th className="w-[15%] px-4 py-3">
