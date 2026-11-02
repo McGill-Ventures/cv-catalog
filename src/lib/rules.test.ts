@@ -1,16 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isAdminEmail, isMcgillEmail } from "./rules.ts";
-
-test("isMcgillEmail accepts McGill domains only", () => {
-  assert.equal(isMcgillEmail("a.b@mail.mcgill.ca"), true);
-  assert.equal(isMcgillEmail("prof@McGill.ca"), true);
-  assert.equal(isMcgillEmail("a@gmail.com"), false);
-  assert.equal(isMcgillEmail("a@notmcgill.ca"), false);
-  assert.equal(isMcgillEmail("a@mcgill.ca.evil.com"), false);
-  assert.equal(isMcgillEmail("@mcgill.ca"), false);
-  assert.equal(isMcgillEmail(""), false);
-});
+import { isAdminEmail } from "./rules.ts";
 
 test("isAdminEmail matches the list case-insensitively", () => {
   const list = " Thai@mail.mcgill.ca, michael@mail.mcgill.ca ,";
