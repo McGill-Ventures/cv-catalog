@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { CheckIcon, FileIcon } from "@/components/icons";
 import { ui } from "@/components/ui";
 import type { FieldErrors } from "@/lib/profile";
 import { CV_BUCKET, CV_MAX_BYTES, NAME_MAX, TRACKS, pendingCvPath } from "@/lib/rules";
@@ -53,10 +54,10 @@ export function ProfileForm({
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-8">
-      <h1 className="font-display text-4xl leading-tight">{hasCv ? "Edit profile" : "Your profile"}</h1>
+    <form onSubmit={submit} className="flex flex-col gap-7">
+      <h1 className={ui.title}>{hasCv ? "Edit profile" : "Your profile"}</h1>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.5">
         <label htmlFor="name" className={ui.label}>
           Name
         </label>
@@ -72,38 +73,47 @@ export function ProfileForm({
         <FieldError message={errors.name} />
       </div>
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className={`${ui.label} mb-2`}>Tracks</legend>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {TRACKS.map((track) => (
-            <label
-              key={track}
-              className="flex cursor-pointer items-center gap-3 rounded-md border border-purple-200 px-4 py-3 transition-colors hover:border-purple-400 has-checked:border-purple-600 has-checked:bg-purple-50"
-            >
-              <input
-                type="checkbox"
-                checked={tracks.includes(track)}
-                onChange={(e) =>
-                  setTracks(e.target.checked ? [...tracks, track] : tracks.filter((t) => t !== track))
-                }
-                className="size-4 accent-purple-700"
-              />
-              {track}
-            </label>
-          ))}
+      <fieldset className="flex flex-col gap-1.5">
+        <legend className={`${ui.label} mb-1.5`}>Tracks</legend>
+        <div className="flex flex-wrap gap-2">
+          {TRACKS.map((track) => {
+            const on = tracks.includes(track);
+            return (
+              <label
+                key={track}
+                className={`inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border px-3.5 text-[15px] font-medium transition-colors select-none has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-purple-700 ${on ? "border-purple-900 bg-purple-50 text-purple-900" : "border-slate-300 text-slate-700 hover:border-slate-400 hover:bg-slate-50"}`}
+              >
+                <input
+                  type="checkbox"
+                  checked={on}
+                  onChange={(e) =>
+                    setTracks(e.target.checked ? [...tracks, track] : tracks.filter((t) => t !== track))
+                  }
+                  className="sr-only"
+                />
+                {on && <CheckIcon className="-ml-0.5 size-4" />}
+                {track}
+              </label>
+            );
+          })}
         </div>
         <FieldError message={errors.tracks} />
       </fieldset>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.5">
         <span className={ui.label}>CV</span>
         <label
           htmlFor="cv"
-          className="flex cursor-pointer items-center justify-between gap-4 rounded-md border border-dashed border-purple-300 px-4 py-5 transition-colors hover:border-purple-600 hover:bg-purple-50 has-focus-visible:border-purple-600 has-focus-visible:ring-4 has-focus-visible:ring-purple-600/15"
+          className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 transition-colors hover:border-slate-300 hover:bg-slate-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-purple-700"
         >
-          <span className="truncate">{fileName ?? (hasCv ? "Current CV" : "No file chosen")}</span>
-          <span className="shrink-0 font-heading text-sm text-purple-700">
-            {fileName ? "Change" : hasCv ? "Replace PDF" : "Choose PDF"}
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+            <FileIcon className="size-5" />
+          </span>
+          <span className={`min-w-0 flex-1 truncate text-[15px] ${fileName || hasCv ? "font-semibold" : "text-slate-500"}`}>
+            {fileName ?? (hasCv ? "Current CV" : "No file chosen")}
+          </span>
+          <span className={`${ui.secondarySmall} pointer-events-none`}>
+            {fileName ? "Change" : hasCv ? "Replace" : "Choose file"}
           </span>
           <input
             id="cv"
@@ -118,14 +128,14 @@ export function ProfileForm({
         <FieldError message={errors.cv} />
       </div>
 
-      <div className="flex flex-col gap-2">
-        <label className="flex cursor-pointer items-start gap-3">
+      <div className="flex flex-col gap-1.5">
+        <label className="flex cursor-pointer items-start gap-3 text-[15px] text-slate-700">
           <input
             type="checkbox"
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
             required
-            className="mt-1 size-4 shrink-0 accent-purple-700"
+            className="mt-0.5 size-4 shrink-0 cursor-pointer accent-purple-900"
           />
           I agree that McGill Ventures shares my CV with recruiters.
         </label>
@@ -134,7 +144,7 @@ export function ProfileForm({
 
       <FieldError message={errors.form} />
 
-      <div className="flex gap-3">
+      <div className="flex gap-2 border-t border-slate-200 pt-5">
         <button type="submit" disabled={pending} className={ui.primary}>
           {pending ? "Saving…" : "Save"}
         </button>

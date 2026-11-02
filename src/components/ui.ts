@@ -1,20 +1,19 @@
 const BUTTON =
-  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-md font-heading transition-[background-color,border-color,color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-500 disabled:cursor-not-allowed disabled:opacity-50";
-const MD = "px-5 py-3 text-base";
-const SM = "px-4 py-2 text-sm";
-const PRIMARY =
-  "border border-purple-900 bg-gradient-to-br from-purple-700 via-purple-900 to-purple-950 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_10px_24px_-14px_rgba(88,28,135,0.9)] hover:from-purple-600 hover:via-purple-800";
-const SECONDARY = "border border-purple-200 bg-white text-purple-950 hover:border-purple-600";
+  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700 disabled:cursor-not-allowed disabled:opacity-50";
+const MD = "h-10 px-4 text-[15px]";
+const SM = "h-8 px-3 text-sm";
+const PRIMARY = "bg-purple-900 text-white hover:bg-purple-800";
+const SECONDARY = "border border-slate-300 bg-white text-slate-900 hover:border-slate-400 hover:bg-slate-50";
 
 export const ui = {
   primary: `${BUTTON} ${MD} ${PRIMARY}`,
   secondary: `${BUTTON} ${MD} ${SECONDARY}`,
   secondarySmall: `${BUTTON} ${SM} ${SECONDARY}`,
-  danger:
-    "cursor-pointer font-heading text-sm text-red-700 hover:text-red-900 disabled:cursor-not-allowed disabled:opacity-50",
-  label: "font-heading text-sm text-purple-950",
+  danger: "cursor-pointer text-sm font-semibold text-red-600 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50",
+  title: "font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl",
+  label: "text-sm font-semibold text-slate-900",
   input:
-    "w-full rounded-md border border-purple-200 bg-white px-4 py-3 text-purple-950 outline-none transition-[border-color,box-shadow] focus:border-purple-600 focus:ring-4 focus:ring-purple-600/15",
-  error: "text-sm text-red-700",
-  tag: "rounded-md border border-purple-200 bg-purple-50 px-2.5 py-1 font-heading text-xs tracking-wide text-purple-900",
+    "h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-[15px] text-slate-900 outline-none transition-[border-color,box-shadow] hover:border-slate-400 focus:border-purple-700 focus:ring-3 focus:ring-purple-700/15",
+  error: "text-sm text-red-600",
+  tag: "inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[13px] font-medium text-slate-700",
 };
