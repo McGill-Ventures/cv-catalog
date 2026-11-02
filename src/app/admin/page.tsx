@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { SignOut } from "@/components/sign-out";
+import { Header } from "@/components/header";
+import { ui } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { byLastName, orderedTracks } from "@/lib/catalogue";
 import { applyFilters, parseFilters } from "@/lib/filters";
-import { TRACKS } from "@/lib/rules";
 import { createAdminClient } from "@/lib/supabase/server";
 import { DeleteButton } from "./delete-button";
+import { AdminFilters } from "./filters";
 
 type Row = {
   id: string;
@@ -17,8 +18,16 @@ type Row = {
   updated_at: string;
 };
 
+const initials = (name: string) => {
+  const words = name.trim().split(/\s+/);
+  return (words[0][0] + (words.length > 1 ? words.at(-1)![0] : "")).toUpperCase();
+};
+
+const date = (iso: string, style: Intl.DateTimeFormatOptions) =>
+  new Date(iso).toLocaleDateString("en-US", { ...style, timeZone: "America/Montreal" });
+
 export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
-  await requireAdmin();
+  const user = await requireAdmin();
   const filters = parseFilters(await searchParams);
   const { data, error } = await createAdminClient()
     .from("profiles")
@@ -28,93 +37,110 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const profiles = applyFilters(all, filters).sort(byLastName);
   const years = [...new Set(all.map((p) => p.grad_year).filter((y) => y !== null))].sort();
   const majors = [...new Set(all.flatMap((p) => p.majors ?? []))].sort((a, b) => a.localeCompare(b, "en"));
+  const filtered = profiles.length !== all.length;
 
   return (
-    <main className="mx-auto flex max-w-6xl flex-col gap-6 p-6">
-      <div className="flex items-center justify-between gap-4">
-        <form method="post" action="/admin/export" target="_blank">
-          <button className="underline">Export catalogue</button>
-        </form>
-        <SignOut />
-      </div>
+    <>
+      <Header user={user} wide />
+      <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex items-baseline gap-3">
+            <h1 className={ui.title}>Profiles</h1>
+            <span className="text-[15px] text-slate-500 tabular-nums">
+              {filtered ? `${profiles.length} of ${all.length}` : all.length}
+            </span>
+          </div>
+          <form method="post" action="/admin/export" target="_blank">
+            <button className={ui.primary}>Export catalogue</button>
+          </form>
+        </div>
 
-      <form className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1">
-          Interest
-          <select name="track" defaultValue={filters.track ?? ""} className="border px-2 py-1">
-            <option value="">All</option>
-            {TRACKS.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">
-          Major
-          <select name="major" defaultValue={filters.major ?? ""} className="border px-2 py-1">
-            <option value="">All</option>
-            {majors.map((m) => (
-              <option key={m}>{m}</option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">
-          Graduation year
-          <select name="year" defaultValue={filters.year ?? ""} className="border px-2 py-1">
-            <option value="">All</option>
-            {years.map((y) => (
-              <option key={y}>{y}</option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">
-          Name
-          <input name="q" defaultValue={filters.q ?? ""} className="border px-2 py-1" />
-        </label>
-        <button className="border bg-black px-3 py-1 text-white">Filter</button>
-        <Link href="/admin" className="underline">
-          Clear
-        </Link>
-      </form>
+        <AdminFilters filters={filters} majors={majors} years={years} />
 
-      <p>
-        {profiles.length} of {all.length}
-      </p>
-
-      <table className="w-full text-left">
-        <thead>
-          <tr>
-            <th className="py-2 pr-4">Name</th>
-            <th className="py-2 pr-4">Email</th>
-            <th className="py-2 pr-4">Major</th>
-            <th className="py-2 pr-4">Year</th>
-            <th className="py-2 pr-4">Interests</th>
-            <th className="py-2 pr-4">Last updated</th>
-            <th className="py-2" />
-          </tr>
-        </thead>
-        <tbody>
-          {profiles.map((p) => (
-            <tr key={p.id} className="border-t">
-              <td className="py-2 pr-4">{p.name}</td>
-              <td className="py-2 pr-4">{p.email}</td>
-              <td className="py-2 pr-4">{p.majors?.join(" & ")}</td>
-              <td className="py-2 pr-4">{p.grad_year}</td>
-              <td className="py-2 pr-4">{orderedTracks(p.tracks).join(", ")}</td>
-              <td className="py-2 pr-4">
-                {new Date(p.updated_at).toLocaleDateString("en-CA", { timeZone: "America/Toronto" })}
-              </td>
-              <td className="py-2">
-                <div className="flex gap-4">
-                  <a href={`/admin/cv/${p.id}`} target="_blank" rel="noopener noreferrer" className="underline">
-                    Open CV
-                  </a>
-                  <DeleteButton id={p.id} name={p.name} />
-                </div>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </main>
+        {profiles.length === 0 ? (
+          <div className="rounded-xl border border-slate-200 px-4 py-16 text-center text-slate-500">
+            {all.length ? "No profiles match these filters." : "No profiles yet."}{" "}
+            {filtered && (
+              <Link href="/admin" className="font-semibold text-slate-900 hover:underline">
+                Clear filters
+              </Link>
+            )}
+          </div>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-slate-200">
+            <table className="w-full min-w-[64rem] table-fixed text-left text-[15px]">
+              <thead className="border-b border-slate-200 bg-slate-50 text-[13px] font-medium text-slate-500">
+                <tr>
+                  <th className="w-[27%] px-4 py-3 font-medium">Name</th>
+                  <th className="w-[19%] px-4 py-3 font-medium">Major</th>
+                  <th className="w-[7%] px-4 py-3 font-medium">Year</th>
+                  <th className="w-[23%] px-4 py-3 font-medium">Interests</th>
+                  <th className="w-[9%] px-4 py-3 font-medium">Updated</th>
+                  <th className="w-[15%] px-4 py-3">
+                    <span className="sr-only">Actions</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {profiles.map((p) => (
+                  <tr key={p.id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/70">
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <span
+                          aria-hidden
+                          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-purple-50 text-[13px] font-semibold text-purple-900"
+                        >
+                          {initials(p.name)}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="truncate font-semibold text-slate-900">{p.name}</div>
+                          <a href={`mailto:${p.email}`} title={p.email} className="block truncate text-sm text-slate-500 hover:text-slate-900">
+                            {p.email}
+                          </a>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-slate-700">
+                      {p.majors?.length ? p.majors.join(" & ") : <span className="text-slate-400">None</span>}
+                    </td>
+                    <td className="px-4 py-3 text-slate-700 tabular-nums">
+                      {p.grad_year ?? <span className="text-slate-400">None</span>}
+                    </td>
+                    <td className="px-4 py-3">
+                      <ul className="flex flex-wrap gap-1.5">
+                        {orderedTracks(p.tracks).map((t) => (
+                          <li key={t} className={ui.tag}>
+                            {t}
+                          </li>
+                        ))}
+                      </ul>
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap text-slate-500">
+                      <time dateTime={p.updated_at} title={date(p.updated_at, { dateStyle: "long" })}>
+                        {date(p.updated_at, { month: "short", day: "numeric" })}
+                      </time>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-4">
+                        <a
+                          href={`/admin/cv/${p.id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Open ${p.name}'s CV`}
+                          className={ui.secondarySmall}
+                        >
+                          Open CV
+                        </a>
+                        <DeleteButton id={p.id} name={p.name} />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </main>
+    </>
   );
 }
