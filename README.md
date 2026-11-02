@@ -29,7 +29,7 @@ Member CVs live nowhere in one place, so the team collects them by hand each tim
 | Field | Rule |
 |---|---|
 | Name | Required |
-| Major | Required, max 80 characters |
+| Major | Required, one or two from the list of McGill fields of study |
 | Graduation year | Required, picked from a list |
 | Tracks | One or more of VC/Finance, Analytics/AI, Engineering, Product/Ops |
 | CV | Required, PDF, max 5 MB, max 2 pages |
@@ -42,7 +42,7 @@ Anyone with a Google account can sign in. Admins delete non-members before each 
 
 1. Sign in.
 2. See every profile in one table: name, email, major, graduation year, tracks, last updated.
-   Filter by track, graduation year, or a name or major search.
+   Filter by track, major, graduation year, or a name search.
 3. Open any CV or delete any profile.
 4. Export the catalogue as one PDF.
 
@@ -122,7 +122,7 @@ Table `profiles`:
 | `id` | `uuid`, primary key, equals the auth user id |
 | `email` | `text`, from the session |
 | `name` | `text`, max 120 characters |
-| `major` | `text`, max 80 characters, empty on profiles saved before it existed |
+| `majors` | `text[]`, one or two from `src/lib/majors.ts`, empty on profiles saved before majors existed |
 | `grad_year` | `smallint`, empty on profiles saved before it existed |
 | `tracks` | `text[]`, at least one, from the four tracks |
 | `consent_at` | `timestamptz`, not null |
@@ -172,6 +172,8 @@ pnpm dev
 ```
 
 `pnpm seed` adds sample students with CVs.
+`pnpm majors` regenerates `src/lib/majors.ts` from McGill's undergraduate programs, as crawled by [Plan Your Degree](https://github.com/CBC-Mcgill/McGill-Plan-Your-Degree).
+Run it when a new catalogue year comes out.
 
 ```bash
 pnpm lint

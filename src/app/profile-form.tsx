@@ -2,9 +2,10 @@
 
 import { useRef, useState, useTransition } from "react";
 import { CheckIcon, ChevronDownIcon, FileIcon } from "@/components/icons";
+import { MajorPicker } from "@/components/major-picker";
 import { ui } from "@/components/ui";
 import type { FieldErrors } from "@/lib/profile";
-import { CV_BUCKET, CV_MAX_BYTES, MAJOR_MAX, NAME_MAX, TRACKS, gradYearOptions, pendingCvPath } from "@/lib/rules";
+import { CV_BUCKET, CV_MAX_BYTES, NAME_MAX, TRACKS, gradYearOptions, pendingCvPath } from "@/lib/rules";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "./member";
 import { saveProfile } from "./actions";
@@ -27,7 +28,7 @@ export function ProfileForm({
   onDone?: () => void;
 }) {
   const [name, setName] = useState(profile?.name ?? "");
-  const [major, setMajor] = useState(profile?.major ?? "");
+  const [majors, setMajors] = useState<string[]>(profile?.majors ?? []);
   const [gradYear, setGradYear] = useState(profile?.gradYear ? String(profile.gradYear) : "");
   const [tracks, setTracks] = useState<string[]>(profile?.tracks ?? []);
   const [consent, setConsent] = useState(false);
@@ -51,7 +52,7 @@ export function ProfileForm({
           .upload(pendingCvPath(userId), file, { upsert: true, contentType: "application/pdf" });
         if (error) return setErrors({ cv: "Upload failed. Try again." });
       }
-      const result = await saveProfile({ name, major, gradYear: Number(gradYear), tracks, consent, newCv: Boolean(file) });
+      const result = await saveProfile({ name, majors, gradYear: Number(gradYear), tracks, consent, newCv: Boolean(file) });
       setErrors(result.errors ?? {});
       if (result.ok) onDone?.();
     });
@@ -79,18 +80,11 @@ export function ProfileForm({
 
       <div className="grid gap-7 sm:grid-cols-[1fr_11rem] sm:gap-4">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="major" className={ui.label}>
+          <label htmlFor="majors" className={ui.label}>
             Major
           </label>
-          <input
-            id="major"
-            value={major}
-            onChange={(e) => setMajor(e.target.value)}
-            required
-            maxLength={MAJOR_MAX}
-            className={ui.input}
-          />
-          <FieldError message={errors.major} />
+          <MajorPicker id="majors" value={majors} onChange={setMajors} invalid={Boolean(errors.majors)} />
+          <FieldError message={errors.majors} />
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="gradYear" className={ui.label}>

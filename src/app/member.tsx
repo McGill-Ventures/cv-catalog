@@ -9,7 +9,7 @@ import { ProfileForm } from "./profile-form";
 
 export type Profile = {
   name: string;
-  major: string | null;
+  majors: string[] | null;
   gradYear: number | null;
   tracks: string[];
   cvUrl: string | null;
@@ -48,9 +48,9 @@ export function Member({ userId, profile }: { userId: string; profile: Profile |
             Edit
           </button>
         </div>
-        {studies({ major: profile.major, grad_year: profile.gradYear }) && (
+        {studies({ majors: profile.majors, grad_year: profile.gradYear }) && (
           <p className="-mt-1 text-[15px] text-slate-600">
-            {studies({ major: profile.major, grad_year: profile.gradYear })}
+            {studies({ majors: profile.majors, grad_year: profile.gradYear })}
           </p>
         )}
         <ul className="flex flex-wrap gap-1.5">

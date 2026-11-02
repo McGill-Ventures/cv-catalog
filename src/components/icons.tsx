@@ -32,3 +32,11 @@ export function ChevronDownIcon({ className }: { className?: string }) {
     </svg>
   );
 }
+
+export function XIcon({ className }: { className?: string }) {
+  return (
+    <svg {...PROPS} strokeWidth={2} className={className}>
+      <path d="M7 7l10 10M17 7L7 17" />
+    </svg>
+  );
+}

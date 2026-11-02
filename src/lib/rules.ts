@@ -2,7 +2,7 @@ export const TRACKS = ["VC/Finance", "Analytics/AI", "Engineering", "Product/Ops
 export type Track = (typeof TRACKS)[number];
 
 export const NAME_MAX = 120;
-export const MAJOR_MAX = 80;
+export const MAJORS_MAX = 2;
 export const GRAD_YEAR_MIN = 1950;
 export const GRAD_YEAR_MAX = 2100;
 
@@ -29,6 +29,6 @@ export function pendingCvPath(userId: string): string {
   return `pending/${userId}.pdf`;
 }
 
-export function studies(p: { major: string | null; grad_year: number | null }): string {
-  return [p.major, p.grad_year && `Class of ${p.grad_year}`].filter(Boolean).join(", ");
+export function studies(p: { majors: string[] | null; grad_year: number | null }): string {
+  return [p.majors?.join(" & "), p.grad_year && `Class of ${p.grad_year}`].filter(Boolean).join(", ");
 }

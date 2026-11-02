@@ -9,7 +9,7 @@ export default async function Home() {
   const supabase = await createClient();
   const { data: row } = await supabase
     .from("profiles")
-    .select("name, major, grad_year, tracks, updated_at")
+    .select("name, majors, grad_year, tracks, updated_at")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -18,7 +18,7 @@ export default async function Home() {
     const { data } = await supabase.storage.from(CV_BUCKET).createSignedUrl(cvPath(user.id), 3600);
     profile = {
       name: row.name,
-      major: row.major,
+      majors: row.majors,
       gradYear: row.grad_year,
       tracks: row.tracks,
       cvUrl: data?.signedUrl ?? null,

@@ -11,7 +11,7 @@ type Row = {
   id: string;
   name: string;
   email: string;
-  major: string | null;
+  majors: string[] | null;
   grad_year: number | null;
   tracks: string[];
   updated_at: string;
@@ -22,11 +22,12 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const filters = parseFilters(await searchParams);
   const { data, error } = await createAdminClient()
     .from("profiles")
-    .select("id, name, email, major, grad_year, tracks, updated_at");
+    .select("id, name, email, majors, grad_year, tracks, updated_at");
   if (error) throw error;
   const all = data as Row[];
   const profiles = applyFilters(all, filters).sort(byLastName);
   const years = [...new Set(all.map((p) => p.grad_year).filter((y) => y !== null))].sort();
+  const majors = [...new Set(all.flatMap((p) => p.majors ?? []))].sort((a, b) => a.localeCompare(b, "en"));
 
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-6 p-6">
@@ -48,6 +49,15 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           </select>
         </label>
         <label className="flex flex-col gap-1">
+          Major
+          <select name="major" defaultValue={filters.major ?? ""} className="border px-2 py-1">
+            <option value="">All</option>
+            {majors.map((m) => (
+              <option key={m}>{m}</option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1">
           Graduation year
           <select name="year" defaultValue={filters.year ?? ""} className="border px-2 py-1">
             <option value="">All</option>
@@ -57,7 +67,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          Name or major
+          Name
           <input name="q" defaultValue={filters.q ?? ""} className="border px-2 py-1" />
         </label>
         <button className="border bg-black px-3 py-1 text-white">Filter</button>
@@ -87,7 +97,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
             <tr key={p.id} className="border-t">
               <td className="py-2 pr-4">{p.name}</td>
               <td className="py-2 pr-4">{p.email}</td>
-              <td className="py-2 pr-4">{p.major}</td>
+              <td className="py-2 pr-4">{p.majors?.join(" & ")}</td>
               <td className="py-2 pr-4">{p.grad_year}</td>
               <td className="py-2 pr-4">{orderedTracks(p.tracks).join(", ")}</td>
               <td className="py-2 pr-4">
