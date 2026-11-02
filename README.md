@@ -42,7 +42,9 @@ Anyone with a Google account can sign in. Admins delete non-members before each 
 
 1. Sign in.
 2. See every profile in one table: name, email, major, graduation year, interests, last updated.
-   Filter by interest, major, graduation year, or a name search.
+   Filter by interests, majors, and graduation years, picking several of each, or search by name.
+   Picks within one filter match any of them, and the filters combine.
+   Sort by graduation year.
 3. Open any CV or delete any profile.
 4. Export the profiles on screen as one PDF: everyone, or only those matching the filters.
 

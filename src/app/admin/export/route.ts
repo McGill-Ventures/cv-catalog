@@ -10,7 +10,8 @@ const LINK_SECONDS = 600;
 // It carries the admin table's filters, so only the profiles on screen are exported.
 export async function POST(request: Request) {
   await requireAdmin();
-  const filters = parseFilters(Object.fromEntries(await request.formData()) as Record<string, string>);
+  const form = await request.formData();
+  const filters = parseFilters(Object.fromEntries([...form.keys()].map((k) => [k, form.getAll(k).map(String)])));
   const admin = createAdminClient();
   const { data, error } = await admin.from("profiles").select("id, name, email, majors, grad_year, tracks");
   if (error) throw error;
