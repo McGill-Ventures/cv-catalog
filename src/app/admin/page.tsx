@@ -51,7 +51,12 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
             </span>
           </div>
           <form method="post" action="/admin/export" target="_blank">
-            <button className={ui.primary}>Export catalogue</button>
+            {Object.entries(filters).map(([key, value]) =>
+              value === undefined ? null : <input key={key} type="hidden" name={key} value={value} />,
+            )}
+            <button disabled={profiles.length === 0} className={ui.primary}>
+              {filtered ? `Export ${profiles.length} ${profiles.length === 1 ? "profile" : "profiles"}` : "Export catalogue"}
+            </button>
           </form>
         </div>
 
