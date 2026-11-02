@@ -29,7 +29,6 @@ Member CVs live nowhere in one place, so the team collects them by hand each tim
 | Field | Rule |
 |---|---|
 | Name | Required |
-| Bio | Required, max 280 characters |
 | Tracks | One or more of VC/Finance, Analytics/AI, Engineering, Product/Ops |
 | CV | Required, PDF, max 5 MB, max 2 pages |
 | Consent | Required checkbox: "I agree that McGill Ventures shares my CV with recruiters." |
@@ -50,7 +49,7 @@ Anyone with a Google account can sign in. Admins delete non-members before each 
 2. Index grouped by track, each name with its page number.
    A student with several tracks appears under each.
 3. Body sorted by last name.
-   Each student gets one profile page (name, tracks, bio, email), followed by their CV.
+   Each student gets one profile page (name, tracks, email), followed by their CV.
    Each student appears once in the body.
 
 ### Design
@@ -120,7 +119,6 @@ Table `profiles`:
 | `id` | `uuid`, primary key, equals the auth user id |
 | `email` | `text`, from the session |
 | `name` | `text`, max 120 characters |
-| `bio` | `text`, max 280 characters |
 | `tracks` | `text[]`, at least one, from the four tracks |
 | `consent_at` | `timestamptz`, not null |
 | `created_at` | `timestamptz` |

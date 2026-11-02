@@ -9,7 +9,7 @@ const LINK_SECONDS = 600;
 export async function POST() {
   await requireAdmin();
   const admin = createAdminClient();
-  const { data, error } = await admin.from("profiles").select("id, name, email, bio, tracks");
+  const { data, error } = await admin.from("profiles").select("id, name, email, tracks");
   if (error) throw error;
   const profiles = data as CatalogueProfile[];
   if (!profiles.length) return new Response("No profiles to export.", { status: 400 });

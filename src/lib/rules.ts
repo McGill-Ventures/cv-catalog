@@ -2,7 +2,6 @@ export const TRACKS = ["VC/Finance", "Analytics/AI", "Engineering", "Product/Ops
 export type Track = (typeof TRACKS)[number];
 
 export const NAME_MAX = 120;
-export const BIO_MAX = 280;
 export const CV_MAX_BYTES = 5 * 1024 * 1024;
 export const CV_MAX_PAGES = 2;
 export const CV_BUCKET = "cvs";

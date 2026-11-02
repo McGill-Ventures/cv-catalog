@@ -4,7 +4,7 @@ import fontkit from "@cantoo/fontkit";
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "@cantoo/pdf-lib";
 import { TRACKS } from "./rules.ts";
 
-export type CatalogueProfile = { id: string; name: string; email: string; bio: string; tracks: string[] };
+export type CatalogueProfile = { id: string; name: string; email: string; tracks: string[] };
 
 export type IndexLine =
   | { kind: "track"; track: string }
@@ -185,7 +185,6 @@ export async function buildCatalogue(
     };
     block(p.name, 22, bold, 28, 8);
     block(orderedTracks(p.tracks).join(", "), 12, regular, 18, 16);
-    block(p.bio, 11, regular, 16, 16);
     block(p.email, 11, regular, 16, 0);
 
     const source = sources.get(p.id)!;

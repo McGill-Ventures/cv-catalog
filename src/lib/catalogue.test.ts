@@ -13,11 +13,10 @@ import {
   type IndexLine,
 } from "./catalogue.ts";
 
-const profile = (id: string, name: string, tracks: string[], bio = "Bio."): CatalogueProfile => ({
+const profile = (id: string, name: string, tracks: string[]): CatalogueProfile => ({
   id,
   name,
   email: `${id}@mail.mcgill.ca`,
-  bio,
   tracks,
 });
 
@@ -92,8 +91,8 @@ async function cv(pages: number) {
 
 test("buildCatalogue builds the cover, index, profiles and CV pages", async () => {
   const profiles = [
-    profile("a", "Trần Thị Mai", ["Engineering", "Product/Ops"], "Señora née Müller 🚀 ".repeat(14)),
-    profile("b", "José Núñez", ["VC/Finance"], `${"x".repeat(200)}\nsecond line`),
+    profile("a", "Trần Thị Mai", ["Engineering", "Product/Ops"]),
+    profile("b", "José Núñez", ["VC/Finance"]),
     profile("c", "Zoë Ångström", ["Analytics/AI"]),
   ];
   const cvs = new Map([

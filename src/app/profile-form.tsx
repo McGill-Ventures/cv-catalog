@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { ui } from "@/components/ui";
 import type { FieldErrors } from "@/lib/profile";
-import { BIO_MAX, CV_BUCKET, CV_MAX_BYTES, NAME_MAX, TRACKS, pendingCvPath } from "@/lib/rules";
+import { CV_BUCKET, CV_MAX_BYTES, NAME_MAX, TRACKS, pendingCvPath } from "@/lib/rules";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "./member";
 import { saveProfile } from "./actions";
@@ -26,7 +26,6 @@ export function ProfileForm({
   onDone?: () => void;
 }) {
   const [name, setName] = useState(profile?.name ?? "");
-  const [bio, setBio] = useState(profile?.bio ?? "");
   const [tracks, setTracks] = useState<string[]>(profile?.tracks ?? []);
   const [consent, setConsent] = useState(false);
   const [fileName, setFileName] = useState<string>();
@@ -47,7 +46,7 @@ export function ProfileForm({
           .upload(pendingCvPath(userId), file, { upsert: true, contentType: "application/pdf" });
         if (error) return setErrors({ cv: "Upload failed. Try again." });
       }
-      const result = await saveProfile({ name, bio, tracks, consent, newCv: Boolean(file) });
+      const result = await saveProfile({ name, tracks, consent, newCv: Boolean(file) });
       setErrors(result.errors ?? {});
       if (result.ok) onDone?.();
     });
@@ -71,27 +70,6 @@ export function ProfileForm({
           className={ui.input}
         />
         <FieldError message={errors.name} />
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <div className="flex items-baseline justify-between">
-          <label htmlFor="bio" className={ui.label}>
-            Bio
-          </label>
-          <span aria-live="polite" className="text-sm text-purple-900/60 tabular-nums">
-            {bio.length}/{BIO_MAX}
-          </span>
-        </div>
-        <textarea
-          id="bio"
-          value={bio}
-          onChange={(e) => setBio(e.target.value)}
-          required
-          maxLength={BIO_MAX}
-          rows={4}
-          className={`${ui.input} resize-y`}
-        />
-        <FieldError message={errors.bio} />
       </div>
 
       <fieldset className="flex flex-col gap-2">
