@@ -24,7 +24,7 @@ export function validateProfile(
   if (!Number.isInteger(year) || year < GRAD_YEAR_MIN || year > GRAD_YEAR_MAX)
     errors.gradYear = "Pick your graduation year.";
   if (tracks.length === 0 || raw.some((t) => !(TRACKS as readonly unknown[]).includes(t)))
-    errors.tracks = "Pick at least one track.";
+    errors.tracks = "Pick at least one interest.";
   if (input.consent !== true) errors.consent = "Consent is required.";
 
   return Object.keys(errors).length

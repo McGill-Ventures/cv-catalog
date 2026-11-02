@@ -31,7 +31,7 @@ Member CVs live nowhere in one place, so the team collects them by hand each tim
 | Name | Required |
 | Major | Required, one or two from the list of McGill fields of study |
 | Graduation year | Required, picked from a list |
-| Tracks | One or more of VC/Finance, Analytics/AI, Engineering, Product/Ops |
+| Interests | One or more of VC/Finance, Analytics/AI, Engineering, Product/Ops |
 | CV | Required, PDF, max 5 MB, max 2 pages |
 | Consent | Required checkbox: "I agree that McGill Ventures shares my CV with recruiters." |
 
@@ -41,18 +41,18 @@ Anyone with a Google account can sign in. Admins delete non-members before each 
 ### Admin flow
 
 1. Sign in.
-2. See every profile in one table: name, email, major, graduation year, tracks, last updated.
-   Filter by track, major, graduation year, or a name search.
+2. See every profile in one table: name, email, major, graduation year, interests, last updated.
+   Filter by interest, major, graduation year, or a name search.
 3. Open any CV or delete any profile.
 4. Export the catalogue as one PDF.
 
 ### Catalogue PDF
 
 1. Cover: McGill Ventures logo, "CV Catalogue", export date.
-2. Index grouped by track, each name with its page number.
-   A student with several tracks appears under each.
+2. Index grouped by interest, each name with its page number.
+   A student with several interests appears under each.
 3. Body sorted by last name.
-   Each student gets one profile page (name, major and graduation year, tracks, email), followed by their CV.
+   Each student gets one profile page (name, major and graduation year, interests, email), followed by their CV.
    Each student appears once in the body.
 
 ### Design
@@ -124,7 +124,7 @@ Table `profiles`:
 | `name` | `text`, max 120 characters |
 | `majors` | `text[]`, one or two from `src/lib/majors.ts`, empty on profiles saved before majors existed |
 | `grad_year` | `smallint`, empty on profiles saved before it existed |
-| `tracks` | `text[]`, at least one, from the four tracks |
+| `tracks` | `text[]`, the interests, at least one of the four |
 | `consent_at` | `timestamptz`, not null |
 | `created_at` | `timestamptz` |
 | `updated_at` | `timestamptz`, set by a trigger |

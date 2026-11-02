@@ -112,7 +112,7 @@ export function ProfileForm({
       </div>
 
       <fieldset className="flex flex-col gap-1.5">
-        <legend className={`${ui.label} mb-1.5`}>Tracks</legend>
+        <legend className={`${ui.label} mb-1.5`}>Interests</legend>
         <div className="flex flex-wrap gap-2">
           {TRACKS.map((track) => {
             const on = tracks.includes(track);

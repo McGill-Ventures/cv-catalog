@@ -40,7 +40,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
 
       <form className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1">
-          Track
+          Interest
           <select name="track" defaultValue={filters.track ?? ""} className="border px-2 py-1">
             <option value="">All</option>
             {TRACKS.map((t) => (
@@ -87,7 +87,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
             <th className="py-2 pr-4">Email</th>
             <th className="py-2 pr-4">Major</th>
             <th className="py-2 pr-4">Year</th>
-            <th className="py-2 pr-4">Tracks</th>
+            <th className="py-2 pr-4">Interests</th>
             <th className="py-2 pr-4">Last updated</th>
             <th className="py-2" />
           </tr>
