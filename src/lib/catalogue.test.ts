@@ -17,6 +17,8 @@ const profile = (id: string, name: string, tracks: string[]): CatalogueProfile =
   id,
   name,
   email: `${id}@mail.mcgill.ca`,
+  major: "Computer Science",
+  grad_year: 2027,
   tracks,
 });
 

@@ -2,9 +2,16 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import fontkit from "@cantoo/fontkit";
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "@cantoo/pdf-lib";
-import { TRACKS } from "./rules.ts";
+import { TRACKS, studies } from "./rules.ts";
 
-export type CatalogueProfile = { id: string; name: string; email: string; tracks: string[] };
+export type CatalogueProfile = {
+  id: string;
+  name: string;
+  email: string;
+  major: string | null;
+  grad_year: number | null;
+  tracks: string[];
+};
 
 export type IndexLine =
   | { kind: "track"; track: string }
@@ -184,6 +191,7 @@ export async function buildCatalogue(
       y -= after;
     };
     block(p.name, 22, bold, 28, 8);
+    if (studies(p)) block(studies(p), 12, regular, 18, 4);
     block(orderedTracks(p.tracks).join(", "), 12, regular, 18, 16);
     block(p.email, 11, regular, 16, 0);
 
