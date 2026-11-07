@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@/components/icons";
 import { ui } from "@/components/ui";
 import { allFixesPrompt, fixable, promptFor } from "@/lib/cv-check/prompts";
@@ -19,8 +19,16 @@ function verdict(score: number) {
   return ["Needs work", "text-red-700"];
 }
 
+export function reportStatus(result?: CheckResult | "loading") {
+  if (!result) return "";
+  if (result === "loading") return "Checking your CV…";
+  const count = (n = 0, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  return `CV check: ${result.score} out of 100, ${count(result.counts.fail, "issue")}, ${count(result.counts.warn, "warning")}.`;
+}
+
 function CopyButton({ label, text }: { label: string; text: () => string }) {
   const [state, setState] = useState<"copied" | "failed">();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   return (
     <button
       type="button"
@@ -32,7 +40,8 @@ function CopyButton({ label, text }: { label: string; text: () => string }) {
         } catch {
           setState("failed");
         }
-        setTimeout(() => setState(undefined), 2000);
+        clearTimeout(timer.current);
+        timer.current = setTimeout(() => setState(undefined), 2000);
       }}
     >
       {state === "copied" && <CheckIcon className="-ml-0.5 size-4" />}
@@ -70,11 +79,7 @@ function Row({ check, open }: { check: Check; open: boolean }) {
 
 export function CvReport({ result }: { result: CheckResult | "loading" }) {
   if (result === "loading") {
-    return (
-      <p role="status" className="text-sm text-slate-500">
-        Checking your CV…
-      </p>
-    );
+    return <p className="text-sm text-slate-500">Checking your CV…</p>;
   }
   const { score, counts, checks } = result;
   const [text, color] = verdict(score);

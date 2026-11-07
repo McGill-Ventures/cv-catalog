@@ -1,4 +1,4 @@
-// Server-side PDF reading with pdf.js: text lines with font/size/position, links and image count.
+// PDF reading with pdf.js, in the browser or in Node tests: text lines with font/size/position, links and image count.
 import { fontKind } from "./fonts.ts";
 import type { ExtractedPdf, Line, Span } from "./types.ts";
 
@@ -20,9 +20,8 @@ const BOLD_NAME = /bold|black|heavy|semibold|demi/i;
 let pdfjsPromise: Promise<PdfJs> | null = null;
 const loadPdfJs = () =>
   (pdfjsPromise ??= (async () => {
-    // pdf.js normally imports its worker from a path computed at runtime, which Vercel's file tracing
-    // can't see, so the worker isn't deployed ("Setting up fake worker failed"). Importing it here
-    // gets it deployed, and pdf.js uses globalThis.pdfjsWorker instead of loading it from disk.
+    // With globalThis.pdfjsWorker set, pdf.js parses on the calling thread instead of loading a worker file.
+    // Fine for CVs capped at 5 MB, and it works the same in the browser and Node.
     (globalThis as { pdfjsWorker?: unknown }).pdfjsWorker = await import("pdfjs-dist/legacy/build/pdf.worker.mjs");
     return import("pdfjs-dist/legacy/build/pdf.mjs");
   })());

@@ -6,11 +6,16 @@ import { MajorPicker } from "@/components/major-picker";
 import { ui } from "@/components/ui";
 import type { CheckResult } from "@/lib/cv-check/types";
 import type { FieldErrors } from "@/lib/profile";
-import { CV_BUCKET, CV_MAX_BYTES, NAME_MAX, TRACKS, gradYearOptions, pendingCvPath } from "@/lib/rules";
+import { CV_BUCKET, CV_MAX_BYTES, CV_MAX_PAGES, NAME_MAX, TRACKS, gradYearOptions, pendingCvPath } from "@/lib/rules";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "./member";
 import { saveProfile } from "./actions";
-import { CvReport } from "./cv-report";
+import { CvReport, reportStatus } from "./cv-report";
+
+function cvFileError(file: File) {
+  if (file.type !== "application/pdf") return "CV must be a PDF.";
+  if (file.size > CV_MAX_BYTES) return "CV must be 5 MB or less.";
+}
 
 function FieldError({ message }: { message?: string }) {
   return message ? (
@@ -44,15 +49,24 @@ export function ProfileForm({
   const years = gradYearOptions();
   if (profile?.gradYear && !years.includes(profile.gradYear)) years.unshift(profile.gradYear);
 
+  function setCvError(cv?: string) {
+    setErrors((e) => ({ ...e, cv }));
+  }
+
   async function pickCv(file?: File) {
     setFileName(file?.name);
     const id = ++checkId.current;
-    setReport(file ? "loading" : undefined);
-    if (!file) return;
+    const invalid = file && cvFileError(file);
+    setCvError(invalid);
+    setReport(file && !invalid ? "loading" : undefined);
+    if (!file || invalid) return;
     try {
-      const { checkCv } = await import("@/lib/cv-check");
+      // Next folds typeof window at build time, so the server bundle drops pdf.js.
+      const { checkCv } = await (typeof window === "object" ? import("@/lib/cv-check") : Promise.reject());
       const result = await checkCv(new Uint8Array(await file.arrayBuffer()));
-      if (id === checkId.current) setReport(result);
+      if (id !== checkId.current) return;
+      setReport(result);
+      if (result.pages > CV_MAX_PAGES) setCvError(`CV must be ${CV_MAX_PAGES} pages or less.`);
     } catch {
       // Unreadable PDFs get a real error from the server on save.
       if (id === checkId.current) setReport(undefined);
@@ -64,8 +78,8 @@ export function ProfileForm({
     startTransition(async () => {
       const file = fileRef.current?.files?.[0];
       if (file) {
-        if (file.type !== "application/pdf") return setErrors({ cv: "CV must be a PDF." });
-        if (file.size > CV_MAX_BYTES) return setErrors({ cv: "CV must be 5 MB or less." });
+        const invalid = cvFileError(file);
+        if (invalid) return setErrors({ cv: invalid });
         const { error } = await createClient()
           .storage.from(CV_BUCKET)
           .upload(pendingCvPath(userId), file, { upsert: true, contentType: "application/pdf" });
@@ -183,6 +197,9 @@ export function ProfileForm({
           />
         </label>
         <FieldError message={errors.cv} />
+        <p role="status" className="sr-only">
+          {reportStatus(report)}
+        </p>
         {report && (
           <div className="mt-1.5">
             <CvReport result={report} />
