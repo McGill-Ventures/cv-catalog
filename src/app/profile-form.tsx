@@ -4,11 +4,18 @@ import { useRef, useState, useTransition } from "react";
 import { CheckIcon, ChevronDownIcon, FileIcon } from "@/components/icons";
 import { MajorPicker } from "@/components/major-picker";
 import { ui } from "@/components/ui";
+import type { CheckResult } from "@/lib/cv-check/types";
 import type { FieldErrors } from "@/lib/profile";
-import { CV_BUCKET, CV_MAX_BYTES, NAME_MAX, TRACKS, gradYearOptions, pendingCvPath } from "@/lib/rules";
+import { CV_BUCKET, CV_MAX_BYTES, CV_MAX_PAGES, NAME_MAX, TRACKS, gradYearOptions, pendingCvPath } from "@/lib/rules";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "./member";
 import { saveProfile } from "./actions";
+import { CvReport, reportStatus } from "./cv-report";
+
+function cvFileError(file: File) {
+  if (file.type !== "application/pdf") return "CV must be a PDF.";
+  if (file.size > CV_MAX_BYTES) return "CV must be 5 MB or less.";
+}
 
 function FieldError({ message }: { message?: string }) {
   return message ? (
@@ -34,19 +41,45 @@ export function ProfileForm({
   const [consent, setConsent] = useState(false);
   const [fileName, setFileName] = useState<string>();
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [report, setReport] = useState<CheckResult | "loading">();
   const [pending, startTransition] = useTransition();
   const fileRef = useRef<HTMLInputElement>(null);
+  const checkId = useRef(0);
   const hasCv = profile !== null;
   const years = gradYearOptions();
   if (profile?.gradYear && !years.includes(profile.gradYear)) years.unshift(profile.gradYear);
+
+  function setCvError(cv?: string) {
+    setErrors((e) => ({ ...e, cv }));
+  }
+
+  async function pickCv(file?: File) {
+    setFileName(file?.name);
+    const id = ++checkId.current;
+    const invalid = file && cvFileError(file);
+    setCvError(invalid);
+    setReport(file && !invalid ? "loading" : undefined);
+    if (!file || invalid) return;
+    try {
+      // Next folds typeof window at build time, so the server bundle drops pdf.js.
+      const { checkCv } = await (typeof window === "object" ? import("@/lib/cv-check") : Promise.reject());
+      const result = await checkCv(new Uint8Array(await file.arrayBuffer()));
+      if (id !== checkId.current) return;
+      setReport(result);
+      if (result.pages > CV_MAX_PAGES) setCvError(`CV must be ${CV_MAX_PAGES} pages or less.`);
+    } catch {
+      // Unreadable PDFs get a real error from the server on save.
+      if (id === checkId.current) setReport(undefined);
+    }
+  }
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     startTransition(async () => {
       const file = fileRef.current?.files?.[0];
       if (file) {
-        if (file.type !== "application/pdf") return setErrors({ cv: "CV must be a PDF." });
-        if (file.size > CV_MAX_BYTES) return setErrors({ cv: "CV must be 5 MB or less." });
+        const invalid = cvFileError(file);
+        if (invalid) return setErrors({ cv: invalid });
         const { error } = await createClient()
           .storage.from(CV_BUCKET)
           .upload(pendingCvPath(userId), file, { upsert: true, contentType: "application/pdf" });
@@ -159,11 +192,19 @@ export function ProfileForm({
             type="file"
             accept="application/pdf"
             required={!hasCv}
-            onChange={(e) => setFileName(e.target.files?.[0]?.name)}
+            onChange={(e) => pickCv(e.target.files?.[0])}
             className="sr-only"
           />
         </label>
         <FieldError message={errors.cv} />
+        <p role="status" className="sr-only">
+          {reportStatus(report)}
+        </p>
+        {report && (
+          <div className="mt-1.5">
+            <CvReport result={report} />
+          </div>
+        )}
       </div>
 
       <div className="flex flex-col gap-1.5">
