@@ -4,11 +4,13 @@ import { useRef, useState, useTransition } from "react";
 import { CheckIcon, ChevronDownIcon, FileIcon } from "@/components/icons";
 import { MajorPicker } from "@/components/major-picker";
 import { ui } from "@/components/ui";
+import type { CheckResult } from "@/lib/cv-check/types";
 import type { FieldErrors } from "@/lib/profile";
 import { CV_BUCKET, CV_MAX_BYTES, NAME_MAX, TRACKS, gradYearOptions, pendingCvPath } from "@/lib/rules";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "./member";
 import { saveProfile } from "./actions";
+import { CvReport } from "./cv-report";
 
 function FieldError({ message }: { message?: string }) {
   return message ? (
@@ -34,11 +36,28 @@ export function ProfileForm({
   const [consent, setConsent] = useState(false);
   const [fileName, setFileName] = useState<string>();
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [report, setReport] = useState<CheckResult | "loading">();
   const [pending, startTransition] = useTransition();
   const fileRef = useRef<HTMLInputElement>(null);
+  const checkId = useRef(0);
   const hasCv = profile !== null;
   const years = gradYearOptions();
   if (profile?.gradYear && !years.includes(profile.gradYear)) years.unshift(profile.gradYear);
+
+  async function pickCv(file?: File) {
+    setFileName(file?.name);
+    const id = ++checkId.current;
+    setReport(file ? "loading" : undefined);
+    if (!file) return;
+    try {
+      const { checkCv } = await import("@/lib/cv-check");
+      const result = await checkCv(new Uint8Array(await file.arrayBuffer()));
+      if (id === checkId.current) setReport(result);
+    } catch {
+      // Unreadable PDFs get a real error from the server on save.
+      if (id === checkId.current) setReport(undefined);
+    }
+  }
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -159,11 +178,16 @@ export function ProfileForm({
             type="file"
             accept="application/pdf"
             required={!hasCv}
-            onChange={(e) => setFileName(e.target.files?.[0]?.name)}
+            onChange={(e) => pickCv(e.target.files?.[0])}
             className="sr-only"
           />
         </label>
         <FieldError message={errors.cv} />
+        {report && (
+          <div className="mt-1.5">
+            <CvReport result={report} />
+          </div>
+        )}
       </div>
 
       <div className="flex flex-col gap-1.5">

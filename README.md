@@ -38,6 +38,11 @@ Member CVs live nowhere in one place, so the team collects them by hand each tim
 Email comes from the Google account.
 Anyone with a Google account can sign in. Admins delete non-members before each export.
 
+Picking a CV runs a formatting and ATS check in the browser and shows a score out of 100 with fixes.
+The score is advice only: it never blocks saving, is never stored, and admins never see it.
+Each fix has a prompt to paste into an AI assistant with the CV attached.
+The checker comes from Max's [cv-check](https://github.com/mlcrf/cv-check), used with permission, minus its AI-style writing check.
+
 ### Admin flow
 
 1. Sign in.
@@ -107,6 +112,7 @@ Versions checked on 2026-10-28.
 | Local backend | Supabase CLI on OrbStack | 2.122.0 | Latest, lighter than Docker Desktop on macOS |
 | Sign-in | Google, through Supabase Auth | | No email sender or domain setup needed |
 | PDF merge | `@cantoo/pdf-lib` | 2.11.1 | Maintained fork of `pdf-lib`, which stopped in 2022 |
+| CV check text extraction | `pdfjs-dist` | 6.5.438 | Same version as cv-check, reads fonts and positions |
 | Hosting | Vercel, McGill VC team account (Pro) | | Same as mcgillvc.ca |
 | Tests | `node:test` | Built in | Node 24 runs `.ts` tests directly |
 
