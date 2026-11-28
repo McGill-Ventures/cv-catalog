@@ -58,8 +58,8 @@ The checker comes from Max's [cv-check](https://github.com/mlcrf/cv-check), used
 1. Cover: McGill Ventures logo, "CV Catalogue", export date.
 2. Index grouped by interest, each name with its page number.
    A student with several interests appears under each.
-3. Body sorted by last name.
-   Each student gets one profile page (name, major and graduation year, interests, email), followed by their CV.
+   Exporting with an interest filter lists only those interests.
+3. Body sorted by last name: each student's CV, with no extra page before it.
    Each student appears once in the body.
 
 ### Design

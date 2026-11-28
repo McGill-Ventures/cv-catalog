@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import fontkit from "@cantoo/fontkit";
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "@cantoo/pdf-lib";
-import { TRACKS, studies } from "./rules.ts";
+import { TRACKS } from "./rules.ts";
 
 export type CatalogueProfile = {
   id: string;
@@ -34,9 +34,10 @@ export function orderedTracks(tracks: string[]): string[] {
   return TRACKS.filter((t) => tracks.includes(t));
 }
 
-export function indexLines(sorted: CatalogueProfile[]): IndexLine[] {
+// With an interest filter, the index lists only the filtered interests.
+export function indexLines(sorted: CatalogueProfile[], only: string[] = []): IndexLine[] {
   const lines: IndexLine[] = [];
-  for (const track of TRACKS) {
+  for (const track of TRACKS.filter((t) => !only.length || only.includes(t))) {
     const members = sorted.filter((p) => p.tracks.includes(track));
     if (!members.length) continue;
     if (lines.length) lines.push({ kind: "gap" });
@@ -62,15 +63,15 @@ export function paginate(lines: IndexLine[], perPage = INDEX_LINES_PER_PAGE): In
   return pages;
 }
 
-// Page numbers are 1-based. Page 1 is the cover, the index follows, then one profile page plus the CV per student.
-export function layout(profiles: CatalogueProfile[], cvPageCounts: Map<string, number>) {
+// Page numbers are 1-based. Page 1 is the cover, the index follows, then each student's CV.
+export function layout(profiles: CatalogueProfile[], cvPageCounts: Map<string, number>, tracks: string[] = []) {
   const body = [...profiles].sort(byLastName);
-  const indexPages = paginate(indexLines(body));
+  const indexPages = paginate(indexLines(body, tracks));
   const startPage = new Map<string, number>();
   let next = 2 + indexPages.length;
   for (const p of body) {
     startPage.set(p.id, next);
-    next += 1 + (cvPageCounts.get(p.id) ?? 0);
+    next += cvPageCounts.get(p.id) ?? 0;
   }
   return { body, indexPages, startPage, totalPages: next - 1 };
 }
@@ -88,35 +89,6 @@ export function sanitize(text: string, has: (codePoint: number) => boolean): str
   return out;
 }
 
-export function wrapText(text: string, maxWidth: number, width: (s: string) => number): string[] {
-  const lines: string[] = [];
-  for (const paragraph of text.split("\n")) {
-    let line = "";
-    for (const word of paragraph.split(" ").filter(Boolean)) {
-      const candidate = line ? `${line} ${word}` : word;
-      if (width(candidate) <= maxWidth) {
-        line = candidate;
-        continue;
-      }
-      if (line) lines.push(line);
-      line = "";
-      if (width(word) <= maxWidth) {
-        line = word;
-        continue;
-      }
-      for (const ch of word) {
-        if (line && width(line + ch) > maxWidth) {
-          lines.push(line);
-          line = "";
-        }
-        line += ch;
-      }
-    }
-    lines.push(line);
-  }
-  return lines;
-}
-
 const PAGE: [number, number] = [612, 792];
 const MARGIN = 72;
 const BLACK = rgb(0, 0, 0);
@@ -132,6 +104,7 @@ function fit(text: string, maxWidth: number, font: PDFFont, size: number): strin
 export async function buildCatalogue(
   profiles: CatalogueProfile[],
   cvs: Map<string, Uint8Array>,
+  tracks: string[] = [],
   date = new Date(),
 ): Promise<Uint8Array> {
   if (!profiles.length) throw new Error("No profiles to export.");
@@ -155,6 +128,7 @@ export async function buildCatalogue(
   const { body, indexPages, startPage } = layout(
     profiles,
     new Map([...sources].map(([id, doc]) => [id, doc.getPageCount()])),
+    tracks,
   );
 
   const draw = (page: PDFPage, text: string, x: number, y: number, size: number, font: PDFFont) =>
@@ -179,22 +153,7 @@ export async function buildCatalogue(
     });
   }
 
-  const textWidth = right - MARGIN;
   for (const p of body) {
-    const page = out.addPage(PAGE);
-    let y = PAGE[1] - MARGIN;
-    const block = (text: string, size: number, font: PDFFont, lineHeight: number, after: number) => {
-      for (const line of wrapText(clean(text), textWidth, (s) => font.widthOfTextAtSize(s, size))) {
-        y -= lineHeight;
-        draw(page, line, MARGIN, y, size, font);
-      }
-      y -= after;
-    };
-    block(p.name, 22, bold, 28, 8);
-    if (studies(p)) block(studies(p), 12, regular, 18, 4);
-    block(orderedTracks(p.tracks).join(", "), 12, regular, 18, 16);
-    block(p.email, 11, regular, 16, 0);
-
     const source = sources.get(p.id)!;
     for (const cvPage of await out.copyPages(source, source.getPageIndices())) out.addPage(cvPage);
   }
