@@ -32,7 +32,7 @@ export async function POST(request: Request) {
 
   const path = `${new Date().toISOString()}.pdf`;
   const exports = admin.storage.from(EXPORTS_BUCKET);
-  const upload = await exports.upload(path, await buildCatalogue(profiles, cvs), { contentType: "application/pdf" });
+  const upload = await exports.upload(path, await buildCatalogue(profiles, cvs, filters.tracks), { contentType: "application/pdf" });
   if (upload.error) throw upload.error;
   const signed = await exports.createSignedUrl(path, LINK_SECONDS);
   if (signed.error) throw signed.error;

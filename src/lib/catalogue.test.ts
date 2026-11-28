@@ -8,7 +8,6 @@ import {
   layout,
   paginate,
   sanitize,
-  wrapText,
   type CatalogueProfile,
   type IndexLine,
 } from "./catalogue.ts";
@@ -42,6 +41,14 @@ test("indexLines lists a multi-track student under each track in TRACKS order", 
   ]);
 });
 
+test("indexLines lists only the filtered tracks when given", () => {
+  const sorted = [profile("a", "Ada Lovelace", ["Engineering", "VC/Finance"]), profile("b", "Alan Turing", ["Engineering"])];
+  assert.deepEqual(indexLines(sorted, ["VC/Finance"]), [
+    { kind: "track", track: "VC/Finance" },
+    { kind: "entry", id: "a", name: "Ada Lovelace" },
+  ]);
+});
+
 test("paginate keeps track headings off the last line and gaps off the first line", () => {
   const entry = (id: string): IndexLine => ({ kind: "entry", id, name: id });
   const lines: IndexLine[] = [
@@ -56,7 +63,7 @@ test("paginate keeps track headings off the last line and gaps off the first lin
   assert.deepEqual(paginate(lines, 3), [lines.slice(0, 3), lines.slice(4)]);
 });
 
-test("layout puts each student once in the body and accounts for a multi-page index and CVs", () => {
+test("layout puts each student once in the body, as CV pages only, after a multi-page index", () => {
   const profiles = Array.from({ length: 30 }, (_, i) =>
     profile(`p${i}`, `Student ${String(i).padStart(2, "0")}`, ["VC/Finance", "Analytics/AI", "Engineering", "Product/Ops"]),
   );
@@ -67,9 +74,9 @@ test("layout puts each student once in the body and accounts for a multi-page in
   assert.ok(indexPages.length > 1);
   assert.equal(indexPages.flat().filter((l) => l.kind === "entry").length, 120);
   assert.equal(startPage.get("p0"), 2 + indexPages.length);
-  assert.equal(startPage.get("p1"), 2 + indexPages.length + 2);
-  assert.equal(startPage.get("p2"), 2 + indexPages.length + 2 + 3);
-  assert.equal(totalPages, 1 + indexPages.length + 30 + 45);
+  assert.equal(startPage.get("p1"), 2 + indexPages.length + 1);
+  assert.equal(startPage.get("p2"), 2 + indexPages.length + 1 + 2);
+  assert.equal(totalPages, 1 + indexPages.length + 45);
 });
 
 test("sanitize keeps supported glyphs, strips unsupported accents, replaces the rest", () => {
@@ -78,20 +85,13 @@ test("sanitize keeps supported glyphs, strips unsupported accents, replaces the 
   assert.equal(sanitize("é", () => true), "é");
 });
 
-test("wrapText wraps at the width, breaks long words, keeps line breaks", () => {
-  const len = (s: string) => s.length;
-  assert.deepEqual(wrapText("aa bb cc", 5, len), ["aa bb", "cc"]);
-  assert.deepEqual(wrapText("abcdefgh x", 3, len), ["abc", "def", "gh", "x"]);
-  assert.deepEqual(wrapText("one\ntwo", 10, len), ["one", "two"]);
-});
-
 async function cv(pages: number) {
   const doc = await PDFDocument.create();
   for (let i = 0; i < pages; i++) doc.addPage();
   return doc.save();
 }
 
-test("buildCatalogue builds the cover, index, profiles and CV pages", async () => {
+test("buildCatalogue builds the cover, index and CV pages, with no profile pages", async () => {
   const profiles = [
     profile("a", "Trần Thị Mai", ["Engineering", "Product/Ops"]),
     profile("b", "José Núñez", ["VC/Finance"]),
@@ -103,7 +103,7 @@ test("buildCatalogue builds the cover, index, profiles and CV pages", async () =
     ["c", await cv(1)],
   ]);
   const pdf = await PDFDocument.load(await buildCatalogue(profiles, cvs));
-  assert.equal(pdf.getPageCount(), 1 + 1 + 3 + 4);
+  assert.equal(pdf.getPageCount(), 1 + 1 + 4);
 });
 
 test("buildCatalogue rejects an empty catalogue and a missing CV", async () => {
