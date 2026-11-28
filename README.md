@@ -97,16 +97,16 @@ The MVP is done when an admin exports one PDF holding every member who submitted
 
 ## Tech stack
 
-Versions checked on 2026-10-28.
+Versions checked on 2026-11-28.
 
 | Layer | Choice | Version | Why |
 |---|---|---|---|
 | Runtime | Node.js LTS | 24.x | Newest major Vercel runs |
 | Package manager | pnpm | 12.16.1 | Latest, supported by Vercel |
-| Framework | Next.js App Router | 16.4.3 | Latest |
+| Framework | Next.js App Router | 16.4.5 | Lowest release with no known advisories |
 | UI library | React | 19.3.1 | Latest |
 | Language | TypeScript | 6.0.3 | Newest that `typescript-eslint` supports |
-| Lint | ESLint, `eslint-config-next` | 9.39.5, 16.4.3 | Newest that the React and import plugins support |
+| Lint | ESLint, `eslint-config-next` | 9.39.5, 16.4.5 | Newest that the React and import plugins support |
 | Styling | Tailwind CSS | 4.3.3 | Latest |
 | Database, auth, storage | `@supabase/supabase-js`, `@supabase/ssr` | 2.118.0, 0.12.7 | Latest |
 | Local backend | Supabase CLI on OrbStack | 2.122.0 | Latest, lighter than Docker Desktop on macOS |
